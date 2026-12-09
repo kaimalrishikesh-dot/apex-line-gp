@@ -162,7 +162,7 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
  .tr{top:8px;right:max(8px,env(safe-area-inset-right));padding:4px 10px;min-width:0;gap:0}.tr b{font-size:22px}.tr span:not(.lbl){font-size:15px}
  .ctl{top:8px;gap:6px}.ctl span{display:none}.ctl button{min-height:40px;padding:0 12px}
  #tower{top:62px;left:max(8px,env(safe-area-inset-left));transform:scale(.72);transform-origin:top left}
- #map,#gm,.hint{display:none!important}
+ #map,#gm,.hint,#netTag{display:none!important}
  #rcfeed{top:62px;right:max(8px,env(safe-area-inset-right));width:min(250px,32vw)}
  #lights{top:22%}
  .dash{bottom:6px;transform:translateX(-50%) scale(.6);transform-origin:bottom center}
@@ -171,6 +171,31 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
  .touch .peds button{width:84px;height:92px;font-size:17px;letter-spacing:0}.touch .peds button[data-k=g]{height:112px}
  .mshell{padding-top:14px;gap:10px}.brand h1{font-size:40px}#tdesc{display:none}
 }
+
+/* online */
+.txt{width:100%;max-width:340px;min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:600 16px Inter,sans-serif;outline:none}
+.txt:focus{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.1)}
+.txt.code{width:130px;text-transform:uppercase;letter-spacing:.22em;font-size:19px;text-align:center}
+.ncards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.ncard{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:10px}
+.ncard b{font-size:17px}.ncard p{margin:0;color:var(--mute);font-size:14px;line-height:1.45;flex:1}
+.nrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ncta,.nrow button,.nroom button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer}
+.ncta{background:var(--red);border-color:transparent;color:#fff}.ncard .ncta{align-self:flex-start}
+.ncta:hover{filter:brightness(1.1)}.nrow button:hover,.nroom button:hover{background:rgba(255,255,255,.14)}
+.ncta:disabled{opacity:.5;cursor:default}
+.nnote{color:var(--mute);font-size:13.5px;line-height:1.5;margin:6px 0 0;max-width:620px}
+.nstat:empty{display:none}.nstat.err{color:#ff8a80}
+.nroom{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:12px}
+.nroom b{display:block;font:italic 800 40px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;margin-top:6px}
+.nlist{display:grid;gap:6px;margin-bottom:18px}
+.nlist .np{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05)}
+.nlist .np i{width:12px;height:30px;border-radius:4px;flex:none}
+.nlist .np span{flex:1;font-weight:600}.nlist .np small{color:var(--mute);font-size:12.5px}
+.nlist .np em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.12)}
+.nlist .np em.h{background:var(--red)}.nlist .np.me{outline:1px solid rgba(255,255,255,.35)}
+#start:disabled{background:rgba(255,255,255,.1);color:#cfd5db;cursor:default;box-shadow:none;filter:none}
+#netTag{position:absolute;bottom:52px;right:16px;font:600 12px Inter,sans-serif;color:var(--mute);padding:4px 10px;border-radius:20px;background:var(--glass);border:1px solid var(--line);pointer-events:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -178,7 +203,7 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 <canvas id="c"></canvas>
 <div class="vig"></div>
 
-<div id="hud" hidden>
+<div id="hud" hidden><div id="netTag" hidden></div>
   <div class="tl"><div class="box"><span class="lbl">Position</span><b id="pos">–</b></div><div class="box"><span class="lbl">Lap</span><b id="lap">–</b></div></div>
   <div class="tr box">
     <div><span class="lbl">Time</span><b id="tcur">0:00.000</b></div>
@@ -212,7 +237,7 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
     </header>
     <div class="mstart box"><div id="summary" class="chips"></div><button class="go" id="start">Start race <span>Enter ↵</span></button></div>
     <nav class="tabs" role="tablist" aria-label="Settings">
-      <button role="tab" data-t="race" aria-selected="true">Race</button><button role="tab" data-t="car" aria-selected="false">Car</button><button role="tab" data-t="assists" aria-selected="false">Assists</button><button role="tab" data-t="rc" aria-selected="false">Race control</button><button role="tab" data-t="display" aria-selected="false">Display</button><button role="tab" data-t="keys" aria-selected="false">Controls</button>
+      <button role="tab" data-t="race" aria-selected="true">Race</button><button role="tab" data-t="online" aria-selected="false">Online</button><button role="tab" data-t="car" aria-selected="false">Car</button><button role="tab" data-t="assists" aria-selected="false">Assists</button><button role="tab" data-t="rc" aria-selected="false">Race control</button><button role="tab" data-t="display" aria-selected="false">Display</button><button role="tab" data-t="keys" aria-selected="false">Controls</button>
     </nav>
     <section class="tabp on" data-t="race" role="tabpanel">
       <div class="field"><span class="lbl">Circuit <i>changing circuit reloads the page</i></span><div class="cards" id="trk"></div></div>
@@ -225,6 +250,22 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
       <div class="field"><span class="lbl">Tyre compound <i>softer grips more but wears faster</i></span><div class="cards tyres" id="tyre"></div></div>
       <div class="field"><span class="lbl">Wing level <i>more downforce, more drag</i></span><div class="opts seg" id="wing"></div></div>
       <div class="field"><span class="lbl">Steering response <i>Direct turns fastest; Smooth suits beginners</i></span><div class="opts seg" id="steer"></div></div>
+    </section>
+    <section class="tabp" data-t="online" role="tabpanel">
+      <div class="field"><label class="lbl" for="nName">Your driver name</label><input id="nName" class="txt" maxlength="14" autocomplete="nickname" spellcheck="false"></div>
+      <div id="nOff">
+        <div class="ncards">
+          <div class="ncard"><b>Host a race</b><p>Get a room code to share. Your circuit, weather and race settings are used.</p><button id="nCreate" class="ncta">Create a room</button></div>
+          <div class="ncard"><b>Join friends</b><p>Type the 5-letter code from the host, or open their invite link.</p><div class="nrow"><input id="nCode" class="txt code" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button id="nJoin" class="ncta">Join</button></div></div>
+        </div>
+        <p class="nnote">Up to 6 players on any mix of computers and phones. Players connect directly to each other, so every player needs an internet connection.</p>
+      </div>
+      <div id="nOn" hidden>
+        <div class="nroom"><div><span class="lbl">Room code</span><b id="nRoom">-----</b></div><div class="nrow"><button id="nCopy">Copy invite link</button><button id="nLeave">Leave</button></div></div>
+        <div id="nList" class="nlist" aria-live="polite"></div>
+        <div class="field" id="nAiF"><span class="lbl">AI cars <i>fill the rest of the grid</i></span><div class="opts seg" id="nAi"></div></div>
+      </div>
+      <p id="nStat" class="nnote nstat" role="status"></p>
     </section>
     <section class="tabp" data-t="assists" role="tabpanel">
       <div class="field"><span class="lbl">Driving assists <i>turn off for full simulation</i></span><div id="assist"></div></div>
@@ -735,17 +776,20 @@ function fullNearest(x,z){let bi=0,bd=1e9;for(let i=0;i<N;i++){const d=(PX[i]-x)
 
 function clearCars(){cars.forEach(c=>scene.remove(c.m.g));cars=[];}
 function setupRace(){
+ if(window.NET&&NET.on&&NET.racing&&!NET.allowSetup&&state!=='menu'){NET.restart();return;}
  clearCars();rcReset();computeProfile();skP.fill(0);skG.attributes.position.needsUpdate=true;
  const order=[0,1,2,'P',3,4];
  // rivals wear the team colour schemes, never the same one as the player
- const TP=[6,5,4,7,8,9,14,13,11,10,12].map(j=>LIVERIES[j]).filter(l=>l!==LIVERIES[opt.liv]);
- order.forEach((who,k)=>{const s=LEN-10-8*k,i=wrap(Math.round(s/DS)),off=k%2?-3:3;
-  const isP=who==='P',d=isP?{...LIVERIES[opt.liv],n:'You'}:{...AIS[who],c:TP[who].c,a:TP[who].a,t:TP[who].t};
+ const G=(window.NET&&NET.racing&&NET.grid)?NET.grid:null,HL=G?G.filter(x=>x.kind!=='ai').map(x=>LIVERIES[x.liv]||LIVERIES[0]):[LIVERIES[opt.liv]];
+ const TP=[6,5,4,7,8,9,14,13,11,10,12].map(j=>LIVERIES[j]).filter(l=>!HL.includes(l));
+ (G||order).forEach((who,k)=>{const s=LEN-10-8*k,i=wrap(Math.round(s/DS)),off=k%2?-3:3;
+  const g=G?who:null,me=!!g&&g.id===NET.myId,ai=g?(g.kind==='ai'?g.ai:null):(who==='P'?null:who);
+  const isP=G?me:who==='P',d=ai!=null?{...AIS[ai],c:TP[ai].c,a:TP[ai].a,t:TP[ai].t}:{...(LIVERIES[g?g.liv:opt.liv]||LIVERIES[0]),n:(me||!G)?'You':g.name,num:g?g.num:LIVERIES[opt.liv].num,sk:1};
   const m=makeCar(d.c,d.a,d.num,['VALLORA','KESTREL','NOVARIS','BRIOSKA','ORBITA','VALLORA'][k],d.t===undefined?d.a:d.t);scene.add(m.g);
   const c={m,name:d.n,col:d.c,isP,sk:isP?1:d.sk*DIFF[opt.diff].f,s,i,lap:0,off,offT:off,x:PX[i]+SX(i)*off,z:PZ[i]+SZ(i)*off,h:HA[i],vx:0,vz:0,v:0,vl:0,vs:0,steer:0,gear:1,rpm:4000,surf:1,slip:0,ax:0,lat:0,r:0,axl:0,ayl:0,aF:0,aR:0,wear:[0,0,0,0],tow:0,fyr:0,skid:0,shift:0,bT:150,drs:0,drsOk:0,wasZ:0,T:[CMP.inter?78:85,CMP.inter?78:85,CMP.inter?78:85,CMP.inter?78:85],fin:null,num:d.num,pen:0,penWhy:null,tl:0,dnf:false,inc:null,hidden:false,parked:false,dmgF:0,spinH:0,offLim:null,finLaps:0,blue:null,laneB:(Math.random()-.5)*.8,prevS:s};
-  cars.push(c);if(isP)player=c;});
+  if(g){c.nid=g.id;c.aiIdx=ai;c.net=!isP&&!(ai!=null&&NET.host);}cars.push(c);if(isP)player=c;});
  raceT=0;lightsT=0;lightsOutAt=0;finishT=null;lapStart=0;lastLap=null;bestLap=null;state='grid';
- lightsOutAt=5+0.4+Math.random()*1.6;
+ lightsOutAt=G?NET.lo:5+0.4+Math.random()*1.6;
  $('lights').hidden=false;[...$('lights').children].forEach(l=>l.classList.remove('on'));__lamps.forEach(l=>l.emissive.setHex(0));
  $('tlast').textContent='–';$('tbest').textContent='–';$('tbest').classList.remove('pb');
 }
@@ -773,24 +817,90 @@ function readInput(){let thr=(keys.ArrowUp||keys.KeyW||touch.g)?1:0,brk=(keys.Ar
  if(touch.an&&!(gp&&Math.abs(gp.axes[0]||0)>.08))st=touch.ax;
  return {thr,brk,st,an:!!(touch.an||(gp&&Math.abs(gp.axes[0]||0)>.08))};}
 
-/* ---------- audio ---------- */
+/* ---------- audio: 1.6 V6 turbo-hybrid, rivals with distance and doppler ---------- */
 let ac=null,au={},muted=false;
-function initAudio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();
- const master=ac.createGain();master.gain.value=.6;master.connect(ac.destination);
- const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=5;const eg=ac.createGain();eg.gain.value=0;f.connect(eg);eg.connect(master);
- const o1=ac.createOscillator(),o2=ac.createOscillator(),o3=ac.createOscillator();o1.type='sawtooth';o2.type='square';o3.type='sawtooth';
- const g2=ac.createGain();g2.gain.value=.35;const g3=ac.createGain();g3.gain.value=.25;o1.connect(f);o2.connect(g2);g2.connect(f);o3.connect(g3);g3.connect(f);[o1,o2,o3].forEach(o=>o.start());
- const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- const mk=(type,fr,q)=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=fr;b.Q.value=q;const g=ac.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(master);s.start();return g;};
- au={o1,o2,o3,f,eg,wind:mk('bandpass',700,.6),sq:mk('bandpass',2600,6),hit:mk('lowpass',180,1),rain:mk('lowpass',4200,.4),master};}catch(e){ac=null;}}
-function updAudio(dt){if(!ac||!player)return;const t=ac.currentTime,on=!muted&&!paused&&state!=='menu';const p=player,fr=p.rpm/40;
- au.o1.frequency.setTargetAtTime(fr,t,.015);au.o2.frequency.setTargetAtTime(fr*.5,t,.015);au.o3.frequency.setTargetAtTime(fr*1.5,t,.015);
- au.f.frequency.setTargetAtTime(500+p.rpm*.18+(p.thr||0)*1600,t,.03);
- au.eg.gain.setTargetAtTime(on?.06+(p.thr||0)*.1:0,t,.04);
- au.wind.gain.setTargetAtTime(on?Math.min(.35,Math.abs(p.vl)/95*.35):0,t,.1);
- au.sq.gain.setTargetAtTime(on?Math.min(.2,(p.skid||0)*.2)*(p.surf<.9?0:1):0,t,.05);
+// one engine cycle is two crank turns with six firings, so orders 6, 12, 18... carry the note,
+// the 3rd orders come from the two banks, and small odd orders from cylinder-to-cylinder differences give the rasp
+function engWave(ctx){const n=64,re=new Float32Array(n+1),im=new Float32Array(n+1);let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ for(let k=1;k<=n;k++){let a=k%6===0?1:k%3===0?.5:.1+.12*rnd();a*=k<=6?Math.pow(k/6,1.6):Math.pow(6/k,.75);const ph=rnd()*6.283;re[k]=a*Math.cos(ph);im[k]=a*Math.sin(ph);}
+ return ctx.createPeriodicWave(re,im);}
+function shaperCurve(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k);}return c;}
+function initAudio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=10;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.15;
+ const master=ac.createGain();master.gain.value=.75;comp.connect(master);master.connect(ac.destination);
+ // a short hall for the grandstands and walls
+ const ir=ac.createBuffer(2,ac.sampleRate*1.4|0,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.2)*(i<ac.sampleRate*.012?0:1);}
+ const verb=ac.createConvolver();verb.buffer=ir;const vg=ac.createGain();vg.gain.value=.16;verb.connect(vg);vg.connect(comp);
+ const W=engWave(ac),nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const noise=()=>{const s=ac.createBufferSource();s.buffer=nbuf;s.loop=true;s.start(t0,Math.random()*1.5);return s;};
+ // player engine: two detuned voices -> drive -> exhaust tone -> pan/level
+ const o1=ac.createOscillator(),o2=ac.createOscillator();o1.setPeriodicWave(W);o2.setPeriodicWave(W);o2.detune.value=5;
+ const pre=ac.createGain();pre.gain.value=.5;o1.connect(pre);const g2=ac.createGain();g2.gain.value=.55;o2.connect(g2);g2.connect(pre);
+ const sh=ac.createWaveShaper();sh.curve=shaperCurve(2.2);sh.oversample='4x';pre.connect(sh);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;sh.connect(lp);
+ const pk=ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=2300;pk.Q.value=1.1;pk.gain.value=4;lp.connect(pk);
+ const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=70;pk.connect(hp);
+ const eg=ac.createGain();eg.gain.value=0;const ep=ac.createStereoPanner?ac.createStereoPanner():null;hp.connect(eg);if(ep){eg.connect(ep);ep.connect(comp);ep.connect(verb);}else{eg.connect(comp);eg.connect(verb);}
+ // induction roar: noise through a resonance that tracks the firing frequency, pulsed by the firings
+ const inN=noise(),inB=ac.createBiquadFilter();inB.type='bandpass';inB.Q.value=3;const inG=ac.createGain();inG.gain.value=0;
+ const inAM=ac.createOscillator();inAM.type='sine';const inD=ac.createGain();inD.gain.value=0;inAM.connect(inD);inD.connect(inG.gain);inN.connect(inB);inB.connect(inG);inG.connect(eg);
+ // turbo whistle and the straight-cut gears / MGU-K whine
+ const tb=ac.createOscillator();tb.type='sine';const tbG=ac.createGain();tbG.gain.value=0;tb.connect(tbG);tbG.connect(eg);
+ const gw=ac.createOscillator();gw.type='triangle';const gwG=ac.createGain();gwG.gain.value=0;gw.connect(gwG);gwG.connect(eg);
+ [o1,o2,inAM,tb,gw].forEach(o=>o.start());
+ const mk=(type,fr,q,dest)=>{const s=noise();const b=ac.createBiquadFilter();b.type=type;b.frequency.value=fr;b.Q.value=q;const g=ac.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(dest||comp);return {g,b};};
+ // rival cars: a small pool of voices given to the nearest cars
+ const rv=[];for(let k=0;k<4;k++){const o=ac.createOscillator();o.setPeriodicWave(W);const s=ac.createWaveShaper();s.curve=shaperCurve(1.6);s.oversample='4x';const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=.7;
+  const g=ac.createGain();g.gain.value=0;const p=ac.createStereoPanner?ac.createStereoPanner():null;o.connect(s);s.connect(f);f.connect(g);if(p){g.connect(p);p.connect(comp);p.connect(verb);}else{g.connect(comp);g.connect(verb);}o.start();rv.push({o,f,g,p,car:null});}
+ au={o1,o2,pre,lp,pk,eg,ep,inB,inG,inAM,inD,tb,tbG,gw,gwG,rv,nbuf,comp,verb,master,
+  wind:mk('bandpass',700,.6).g,sq:mk('bandpass',2600,6).g,hit:mk('lowpass',180,1).g,rain:mk('lowpass',4200,.4).g,grav:mk('lowpass',900,.7).g,kerb:mk('lowpass',140,2).g,
+  prevGear:1,popT:0,boost:0,camP:new THREE.Vector3(),camV:new THREE.Vector3(),camR:new THREE.Vector3()};}catch(e){ac=null;}}
+// a single exhaust crackle on the overrun or on a downshift
+function engPop(t,amp){const s=ac.createBufferSource();s.buffer=au.nbuf;s.playbackRate.value=.6+Math.random()*.8;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=900+Math.random()*2200;b.Q.value=.9;
+ const g=ac.createGain(),d=.006+Math.random()*.02;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+ s.connect(b);b.connect(g);g.connect(au.ep||au.comp);g.connect(au.verb);s.start(t,Math.random()*1.5,d+.01);}
+const SND=343;
+function srcMix(c,cp,dt){// distance, pan and doppler ratio of a car as heard from the camera
+ const dx=c.x-cp.x,dz=c.z-cp.z,dy=(c.y||0)-cp.y,d=Math.max(.5,Math.hypot(dx,dy,dz)),ux=dx/d,uz=dz/d;
+ const vs=(c.vx||Math.sin(c.h)*c.vl)*ux+(c.vz||Math.cos(c.h)*c.vl)*uz,vl=au.camV.x*ux+au.camV.z*uz;
+ return {d,pan:Math.max(-1,Math.min(1,au.camR.x*ux+au.camR.z*uz)),dop:Math.max(.6,Math.min(1.6,(SND+vl)/(SND+vs)))};}
+function updAudio(dt){if(!ac||!player)return;const t=ac.currentTime,on=!muted&&!(paused&&!(window.NET&&NET.racing))&&state!=='menu';const p=player;
+ dt=Math.max(1e-3,dt||.016);const cp=camera.position;au.camV.subVectors(cp,au.camP).divideScalar(dt);if(au.camV.lengthSq()>4e4)au.camV.set(0,0,0);au.camP.copy(cp);au.camR.setFromMatrixColumn(camera.matrixWorld,0);
+ const thr=p.thr||0,rpm=p.rpm,inside=onboard(curCam);let lvl=1,dop=1,pan=0;
+ if(!inside){const m=srcMix(p,cp,dt);lvl=1/(1+Math.pow(m.d/14,1.6));dop=m.dop;pan=m.pan*.8;}
+ const fc=rpm/120*dop*(1+.004*Math.sin(t*2.7)+.002*Math.sin(t*7.3)),fire=fc*6;
+ au.o1.frequency.setTargetAtTime(fc,t,.012);au.o2.frequency.setTargetAtTime(fc,t,.012);
+ // load: brighter, harder and louder on throttle; softer on the overrun
+ const load=.25+thr*.75;au.pre.gain.setTargetAtTime(.35+thr*.9,t,.03);
+ au.lp.frequency.setTargetAtTime(Math.min(16000,(700+rpm*.42+thr*2600)*(inside?1:Math.max(.35,1-(1-lvl)*.8))),t,.03);
+ au.pk.frequency.setTargetAtTime(1500+rpm*.12,t,.05);
+ let g=on?(.05+load*.13)*lvl:0;
+ if(p.shift>0)g*=.28;                                              // ignition cut on the shift
+ if(rpm>12950&&thr>.8&&((t*32)|0)%2)g*=.5;                          // bouncing off the limiter
+ au.eg.gain.setTargetAtTime(g,t,p.shift>0?.004:.025);if(au.ep)au.ep.pan.setTargetAtTime(pan,t,.05);
+ au.inB.frequency.setTargetAtTime(Math.min(9000,fire*2),t,.02);au.inAM.frequency.setTargetAtTime(fire,t,.02);
+ au.inG.gain.setTargetAtTime(on?thr*.09:0,t,.04);au.inD.gain.setTargetAtTime(on?thr*.07:0,t,.04);
+ au.boost+=((thr>.5&&rpm>7000?1:0)-au.boost)*Math.min(1,dt*(thr>.5?1.6:4));
+ au.tb.frequency.setTargetAtTime((1700+au.boost*3600+rpm*.08)*dop,t,.05);au.tbG.gain.setTargetAtTime(on?au.boost*.012*lvl:0,t,.08);
+ const vl=Math.abs(p.vl);au.gw.frequency.setTargetAtTime((160+vl*31)*dop,t,.04);au.gwG.gain.setTargetAtTime(on?Math.min(1,vl/40)*(.008+(1-thr)*.016)*lvl:0,t,.06);
+ // overrun crackle and downshift blips
+ if(on&&p.gear<au.prevGear&&rpm>6500){for(let k=0;k<3;k++)engPop(t+.01+k*.03+Math.random()*.02,.18*lvl);}
+ au.prevGear=p.gear;au.popT-=dt;
+ if(on&&thr<.08&&rpm>7500&&vl>15&&au.popT<=0){au.popT=.03+Math.random()*.12;if(Math.random()<.55)engPop(t+Math.random()*.02,(.05+Math.random()*.1)*lvl);}
+ // rivals: the nearest cars to the camera get a voice each
+ const others=cars.filter(c=>c!==p&&!c.hidden).map(c=>({c,m:srcMix(c,cp,dt)})).sort((a,b)=>a.m.d-b.m.d);
+ au.rv.forEach((v,k)=>{const e=others[k];if(!e||!on){v.g.gain.setTargetAtTime(0,t,.08);return;}
+  const c=e.c,m=e.m,cl=1/(1+Math.pow(m.d/11,1.7)),cth=c.thr||0,vf=c.eVar||(c.eVar=.955+Math.random()*.09);
+  v.o.frequency.setTargetAtTime(Math.max(20,c.rpm/120*m.dop*vf*(1+.005*Math.sin(t*(2+vf)))),t,v.car===c?.03:.001);v.car=c;
+  v.f.frequency.setTargetAtTime(Math.max(400,(600+c.rpm*.3+cth*1500)*(.45+.55*cl)),t,.05);
+  v.g.gain.setTargetAtTime((.05+cth*.08)*cl*(c.shift>0?.35:1),t,.04);if(v.p)v.p.pan.setTargetAtTime(m.pan*.85,t,.05);});
+ au.wind.gain.setTargetAtTime(on?Math.min(.3,vl/95*.3)*(inside?1:.4):0,t,.1);
+ au.sq.gain.setTargetAtTime(on?Math.min(.2,(p.skid||0)*.2)*(p.surf<.9?0:1)*lvl:0,t,.05);
+ au.grav.gain.setTargetAtTime(on&&p.surf<.6?Math.min(.35,vl/30*.35)*lvl:0,t,.06);
+ au.kerb.gain.setTargetAtTime(on&&p.surf>=.6&&p.surf<.95?Math.min(.5,vl/25*.5)*lvl:0,t,.03);
  au.rain.gain.setTargetAtTime(on&&wx.wet?.09:0,t,.3);
  au.hit.gain.setTargetAtTime(on?Math.min(1,shake*1.4):0,t,.03);}
+
 
 /* ---------- physics ---------- */
 const TOP=[0,24,35,46,56,66,76,86,97];
@@ -969,7 +1079,7 @@ function setPanels(){const blink=Math.floor(performance.now()/350)%2;
   else if(rc.sec[k]===2)col=blink?0xffc400:0;else if(rc.sec[k]===1)col=0xffc400;else if(rc.green[k]>0)col=0x22d36b;
   if(p.m.emissiveMap!==map){p.m.emissiveMap=map;p.m.needsUpdate=true;}p.m.emissive.setHex(col);p.m.emissiveIntensity=int;});}
 // ---- incidents
-function startIncident(c,type,why){if(c.inc||c.dnf||c.fin!=null)return;const side=Math.random()<.5?-1:1;
+function startIncident(c,type,why){if(c.inc||c.dnf||c.fin!=null||c.net)return;const side=Math.random()<.5?-1:1;
  const I=c.inc={id:rc.nextId++,type,t:0,side,v0:Math.max(c.v,10),stopT:type==='crash'?1e9:3+Math.random()*4,spin:(Math.random()<.5?-1:1)*Math.PI*(1+Math.random()*.6)};
  if(type==='crash'){c.offLim=wallAt(c.i,side)-1.3;I.offT=side*c.offLim;}
  else if(type==='off'){c.offLim=HW+KERB+5;I.offT=side*(HW+KERB+4);}
@@ -995,7 +1105,7 @@ function judgeContact(back,front,rel,kind){if(!opt.rules||state!=='race'||raceT-
  if(kind==='rear'&&rel>6){penalize(back,5,'Causing a collision');if(!front.isP&&rel>8)startIncident(front,'spin','HIT FROM BEHIND');}
  else if(kind==='side'&&rel>4.5){penalize(back,5,'Causing a collision');if(!front.isP)startIncident(front,'spin','CONTACT');}}
 // ---- neutralisation
-function neutralise(kind){if(state!=='race'||rc.cheq)return;if(rc.mode==='red')return;
+function neutralise(kind){if(state!=='race'||rc.cheq||(window.NET&&NET.racing))return;if(rc.mode==='red')return;
  if(kind==='red'){rc.mode='red';rc.redT=0;rcMsg('RED FLAG · SESSION SUSPENDED','r');flash('Red flag',2);return;}
  if(rc.mode==='sc'&&kind==='vsc'){rc.clearAt=Math.max(rc.clearAt,raceT+30);return;}
  if(rc.mode==='vsc'&&kind==='sc'){rc.mode='green';}
@@ -1041,7 +1151,7 @@ function rcStep(dt,inp){const p=player;if(!p)return;
  rc.sec.fill(0);for(let k=0;k<MSN;k++)rc.green[k]=Math.max(0,rc.green[k]-dt);
  const prevYellow=new Set(rc.inc);rc.inc=[];
  for(const c of cars){if(c.hidden||c.fin!=null)continue;let flag=0;
-  if(c.inc||c.dnf){flag=(c.dnf||Math.abs(c.off)<HW+2||c.v<3)?2:1;}
+  if(c.inc||c.dnf||c.netInc){flag=(c.dnf||Math.abs(c.off)<HW+2||c.v<3)?2:1;}
   if(c.isP&&!c.dnf){const bad=Math.abs(angD(HA[c.i],c.h))>1.3,slow=Math.abs(c.vl)<6&&raceT>6;rc.pStop=(bad||slow)?Math.min(rc.pStop+dt,9):Math.max(0,rc.pStop-dt*.5);if(rc.pStop>.8)flag=Math.abs(c.off)<HW+2?2:1;}
   if(flag){const k=secOf(c.i);rc.sec[k]=Math.max(rc.sec[k],flag);const kb=(k+MSN-1)%MSN;rc.sec[kb]=Math.max(rc.sec[kb],1);rc.inc.push(k);}}
  for(const k of prevYellow)if(!rc.sec[k]&&rc.mode==='green')rc.green[k]=3;
@@ -1238,11 +1348,11 @@ function sim(dt){
  if(state==='race'||state==='done')raceT+=dt;
  if(player&&state==='race'){const p=player,z=inDRS(p.i);if(z&&!p.wasZ)p.drsOk=rc.drsOn&&!rc.sec[secOf(p.i)]&&cars.some(o=>{if(o===p)return false;let ds=o.s-p.s;if(ds<-LEN/2)ds+=LEN;if(ds>LEN/2)ds-=LEN;return ds>0&&ds<Math.max(10,p.vl);});p.wasZ=z;if(drsReq&&z&&p.drsOk){p.drs=p.drs?0:1;if(p.drs)flash('DRS open',.6);}if(!z||inp.brk>.1||!rc.drsOn)p.drs=0;}drsReq=false;
  if(player){let tw=0;for(const o of cars){if(o===player)continue;let ds=o.s-player.s;if(ds<-LEN/2)ds+=LEN;if(ds>LEN/2)ds-=LEN;if(ds>4&&ds<45&&Math.abs(o.off-player.off)<2.4)tw=Math.max(tw,1-ds/45);}player.tow=tw;}
- for(const c of cars){if(c.hidden)continue;if(c.isP)stepPlayer(c,dt,state==='done'||c.dnf?{thr:0,brk:c.dnf?1:.3,st:0}:inp);else stepAI(c,dt);}
+ for(const c of cars){if(c.hidden)continue;if(c.isP)stepPlayer(c,dt,state==='done'||c.dnf||paused?{thr:0,brk:c.dnf?1:.3,st:0}:inp);else if(c.net)stepNet(c,dt);else stepAI(c,dt);}
  rcStep(dt,inp);
  if(state!=='grid')collide();}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
- if(state!=='menu'&&!paused){acc+=dt;let n=0;while(acc>=H&&n<12){sim(H);acc-=H;n++;}if(n>=12)acc=0;}
+ if(state!=='menu'&&(!paused||(window.NET&&NET.racing))){acc+=dt;let n=0;while(acc>=H&&n<12){sim(H);acc-=H;n++;}if(n>=12)acc=0;}
  if(!paused){stepParticles(dt);stepSparks(dt);for(const c of cars)updCarVisual(c,dt);}
  updCamera(dt);updLine();if(state!=='menu'){updHUD();updRaceUI(dt);updAudio(dt);}
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('show');}
@@ -1263,8 +1373,8 @@ function opts(id,list,key,label){const el=$(id);el.innerHTML=list.map((x,i)=>`<b
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=list[+b.dataset.i];opt[key]=x.v??+b.dataset.i;try{localStorage.setItem('apexline',JSON.stringify(opt));}catch(er){}opts(id,list,key);if(key==='trk'||key==='wx'||key==='gfx'){document.body.insertAdjacentHTML('beforeend','<div id="load">Loading…</div>');location.hash='t'+opt.trk+'-w'+opt.wx+'-g'+opt.gfx;setTimeout(()=>location.reload(),30);}else if(key==='liv'||key==='tyre'||key==='wing')previewCar();};}
 opts('liv',LIVERIES.map(l=>({...l,sw:1})),'liv');opts('laps',[1,3,5,10].map(v=>({n:v+(v>1?' laps':' lap'),v})),'laps');opts('diff',DIFF,'diff');opts('trk',TRACKS,'trk');opts('wx',WX,'wx');opts('gfx',GFX,'gfx');opts('tyre',COMP,'tyre');opts('steer',STEER,'steer');opts('rules',[{n:'Flags and penalties on',v:1},{n:'Off',v:0}],'rules');opts('incs',[{n:'No incidents',v:0},{n:'Realistic incidents',v:1},{n:'Frequent incidents',v:2}],'inc');opts('starts',[{n:'Assisted start',v:0},{n:'Manual start',v:1}],'start');opts('s3d',S3D,'s3d');opts('wing',WING,'wing');opts('line',[{n:'Off',v:0},{n:'Braking zones',v:1},{n:'Full line',v:2}],'line');
 function previewCar(){setupRace();state='menu';$('lights').hidden=true;}
-function showMenu(){updSummary();paused=false;$('pause').hidden=$('results').hidden=true;$('hud').hidden=true;$('menu').hidden=false;camInit=false;previewCar();if(ac)updAudio(0);}
-function startRace(){$('hint').textContent='C camera · F DRS · L line · P pause'+(opt.auto?'':' · Z/X shift');initAudio();if(ac&&ac.state==='suspended')ac.resume();$('menu').hidden=true;$('results').hidden=true;$('hud').hidden=false;camInit=false;setupRace();}
+function showMenu(){if(window.NET&&NET.leftRace)NET.leftRace();updSummary();paused=false;$('pause').hidden=$('results').hidden=true;$('hud').hidden=true;$('menu').hidden=false;camInit=false;previewCar();if(ac)updAudio(0);}
+function startRace(){if(window.NET&&NET.on&&!NET.allowSetup&&NET.onStart())return;$('hint').textContent='C camera · F DRS · L line · P pause'+(opt.auto?'':' · Z/X shift');initAudio();if(ac&&ac.state==='suspended')ac.resume();$('menu').hidden=true;$('results').hidden=true;$('hud').hidden=false;camInit=false;setupRace();}
 function setPause(v){paused=v;$('pause').hidden=!v;if(ac){v?ac.suspend():ac.resume();}}
 function finishRace(){state='done';const pos=standings().indexOf(player)+1;flash(pos===1?'Victory':'P'+pos,2.5);setTimeout(()=>{if(state==='done'){renderResults();$('results').hidden=false;}},2600);}
 function classify(){const fin=cars.filter(c=>c.fin!=null&&!c.dnf),run=cars.filter(c=>c.fin==null&&!c.dnf),out=cars.filter(c=>c.dnf);
@@ -1346,6 +1456,167 @@ $('start').onclick=startRace;$('resume').onclick=()=>setPause(false);$('restart'
  if(/ApexLineApp/.test(navigator.userAgent)){document.documentElement.classList.add('inapp');const f=$('dl')&&$('dl').closest('.field');if(f)f.hidden=true;}
  // Android back button (sent by the app): pause during a race, otherwise tell the app it may close
  window.apexBack=()=>{if(state==='race'||state==='grid'){if(!paused)$('bPause').click();return 'paused';}return 'exit';};}
+
+/* ---------- online multiplayer: PeerJS (WebRTC) rooms, host runs the AI and relays everyone's car ---------- */
+const NET=window.NET={seen:{},hseen:0,on:false,host:false,racing:false,allowSetup:0,code:null,myId:null,peer:null,conns:{},hc:null,players:[],ai:2,grid:null,lo:6,rtt:0,cs:{},retry:0,timers:[]};
+{
+ const ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',MAXP=6,NUMS=[7,16,23,31,44,55];
+ const PID=c=>'apexlinegp-'+c.toLowerCase();
+ const mkCode=()=>Array.from({length:5},()=>ALPHA[Math.random()*ALPHA.length|0]).join('');
+ const clean=s=>String(s||'').replace(/[<>&"'`]/g,'').trim().slice(0,14)||'Driver';
+ const myName=()=>clean($('nName').value||localStorage.getItem('apexname'));
+ const stat=(m,err)=>{const e=$('nStat');e.textContent=m||'';e.classList.toggle('err',!!err);};
+ const ses=v=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem('apexnet')||'null');if(v)sessionStorage.setItem('apexnet',JSON.stringify(v));else sessionStorage.removeItem('apexnet');}catch(e){return null;}};
+ const opts0=()=>Object.assign({debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}},window.APEX_PEER||{});
+ function loadPeer(){return new Promise((ok,no)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=()=>window.Peer?ok():no();s.onerror=()=>no();document.head.appendChild(s);});}
+ const send=(c,m)=>{try{if(c&&c.open)c.send(m);}catch(e){}};
+ const toAll=m=>{for(const id in NET.conns)send(NET.conns[id],m);};
+
+ // ---- name field
+ const nm=$('nName');nm.value=localStorage.getItem('apexname')||('Driver'+(100+Math.random()*900|0));
+ nm.addEventListener('change',()=>{nm.value=clean(nm.value);try{localStorage.setItem('apexname',nm.value);}catch(e){}hello();});
+
+ // ---- host
+ async function create(code,again){stat(again?'Reopening your room…':'Creating a room…');$('nCreate').disabled=true;
+  try{await loadPeer();}catch(e){$('nCreate').disabled=false;return stat('Could not load the online module. Check your internet connection.',1);}
+  code=code||mkCode();const peer=new Peer(PID(code),opts0());NET.peer=peer;
+  peer.on('open',()=>{Object.assign(NET,{on:true,host:true,code,myId:'h',retry:0});NET.players=[{id:'h',name:myName(),liv:opt.liv,host:1}];
+   ses({code,host:1});$('nCreate').disabled=false;stat('Share the code or the invite link. Start the race when everyone is in.');ui();});
+  peer.on('connection',c=>{c.on('data',d=>hostData(c,d));const gone=()=>drop(c.peer);c.on('close',gone);c.on('error',gone);});
+  peer.on('disconnected',()=>{if(NET.on)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1000);});
+  peer.on('error',e=>{if(e.type==='unavailable-id'&&again&&NET.retry++<14){peer.destroy();return setTimeout(()=>create(code,true),1500);}
+   if(e.type==='unavailable-id'){peer.destroy();return create(null);}
+   if(e.type==='peer-unavailable')return;
+   if(!NET.on){$('nCreate').disabled=false;stat(netErr(e),1);}});}
+ function hostData(c,d){if(!d||typeof d!=='object')return;NET.seen[c.peer]=performance.now();
+  if(d.t==='hi'){let p=NET.players.find(x=>x.id===c.peer);
+   if(!p){if(NET.players.length>=MAXP){send(c,{t:'full'});setTimeout(()=>c.close(),300);return;}p={id:c.peer};NET.players.push(p);NET.conns[c.peer]=c;if(NET.racing)p.wait=1;rcNote(clean(d.name)+' joined the room');}
+   p.name=clean(d.name);p.liv=Math.max(0,Math.min(LIVERIES.length-1,d.liv|0));lobby();}
+  else if(d.t==='st'&&NET.racing&&Array.isArray(d.d)){const k=d.d[0],g=NET.grid&&NET.grid[k];if(g&&g.id===c.peer){NET.cs[k]=d.d;apply(d.d);}}
+  else if(d.t==='ping')send(c,{t:'pong',c:d.c});
+  else if(d.t==='quit')retire(c.peer,' retired');}
+ function drop(id){const p=NET.players.find(x=>x.id===id);if(!p)return;const cn=NET.conns[id];delete NET.seen[id];NET.players=NET.players.filter(x=>x!==p);delete NET.conns[id];try{cn&&cn.close();}catch(e){}retire(id,' left the race');rcNote(p.name+' left the room');lobby();}
+ function retire(id,why){if(!NET.racing||!NET.grid)return;const k=NET.grid.findIndex(g=>g.id===id),c=cars[k];if(c&&c.net&&!c.dnf){c.dnf=true;c.ns=null;if(state==='race')rcMsg(c.name.toUpperCase()+why.toUpperCase(),'info');}delete NET.cs[k];if(NET.host)toAll({t:'gone',k,why});}
+ function lobby(){if(!NET.host)return;toAll({t:'lobby',p:NET.players,trk:opt.trk,wx:opt.wx,ai:NET.ai,racing:NET.racing});ui();}
+ function hostStart(){if(!NET.host)return;if(NET.players[0]){NET.players[0].liv=opt.liv;NET.players[0].name=myName();}
+  const hs=NET.players.map(p=>({id:p.id,name:p.name,liv:p.liv,kind:'h'}));for(let i=hs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[hs[i],hs[j]]=[hs[j],hs[i]];}
+  hs.forEach((h,i)=>h.num=NUMS[i]);const nAI=Math.max(0,Math.min(NET.ai,MAXP-hs.length)),g=[];let a=0;
+  // AI and humans alternate from the front of the grid
+  while(hs.length||a<nAI){if(a<nAI)g.push({id:'ai'+a,kind:'ai',ai:a,name:AIS[a].n}),a++;if(hs.length)g.push(hs.shift());}
+  NET.players.forEach(p=>delete p.wait);
+  const m={t:'start',g,lo:5.4+Math.random()*1.6,o:{laps:opt.laps,diff:opt.diff,rules:opt.rules,inc:opt.inc,start:opt.start}};
+  toAll(m);begin(m);toAll({t:'lobby',p:NET.players,trk:opt.trk,wx:opt.wx,ai:NET.ai,racing:true});}
+
+ // ---- client
+ async function join(code,again){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==5)return stat('Room codes have 5 characters.',1);
+  stat(again?'Reconnecting to room '+code+'…':'Connecting to room '+code+'…');$('nJoin').disabled=true;
+  try{await loadPeer();}catch(e){$('nJoin').disabled=false;return stat('Could not load the online module. Check your internet connection.',1);}
+  if(NET.peer&&!NET.peer.destroyed)NET.peer.destroy();
+  const peer=new Peer(opts0());NET.peer=peer;let opened=false;
+  const fail=(m)=>{if(opened)return;$('nJoin').disabled=false;try{peer.destroy();}catch(e){}if(again&&NET.retry++<20)return setTimeout(()=>join(code,true),2000);NET.retry=0;ses(null);stat(m,1);ui();};
+  peer.on('open',id=>{const c=peer.connect(PID(code),{reliable:true,serialization:'json'});
+   const to=setTimeout(()=>fail("Couldn't reach room "+code+'. Check the code, and that the host still has the game open.'),12000);
+   c.on('open',()=>{clearTimeout(to);opened=true;NET.hseen=performance.now();Object.assign(NET,{on:true,host:false,code,myId:id,hc:c,retry:0});ses({code,host:0});$('nJoin').disabled=false;hello();ping();stat('Connected. The host starts the race.');ui();});
+   c.on('data',clientData);
+   c.on('close',()=>{if(opened)hostLost();});c.on('error',()=>{if(opened)hostLost();});});
+  peer.on('error',e=>{if(e.type==='peer-unavailable')fail('No room with code '+code+'. Check the code with the host.');else if(!opened)fail(netErr(e));});
+  peer.on('disconnected',()=>{if(NET.on)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1000);});}
+ function hello(){if(NET.host){const p=NET.players[0];if(p){p.name=myName();p.liv=opt.liv;lobby();}}else if(NET.hc)send(NET.hc,{t:'hi',name:myName(),liv:opt.liv});}
+ function ping(){if(NET.on&&!NET.host&&NET.hc){send(NET.hc,{t:'ping',c:performance.now()});}}
+ function clientData(d){if(!d||typeof d!=='object')return;NET.hseen=performance.now();
+  if(d.t==='lobby'){NET.players=d.p||[];NET.ai=d.ai|0;
+   if(d.trk!==opt.trk||d.wx!==opt.wx){// the circuit is built at load, so match the host's and come straight back
+    opt.trk=d.trk;opt.wx=d.wx;try{localStorage.setItem('apexline',JSON.stringify(opt));}catch(e){}ses({code:NET.code,host:0});
+    document.body.insertAdjacentHTML('beforeend','<div id="load">Loading the host\'s circuit…</div>');location.hash='t'+opt.trk+'-w'+opt.wx+'-g'+opt.gfx;setTimeout(()=>location.reload(),60);return;}
+   ui();}
+  else if(d.t==='start')begin(d);
+  else if(d.t==='st'&&NET.racing&&Array.isArray(d.d))for(const a of d.d)apply(a);
+  else if(d.t==='pong')NET.rtt=NET.rtt?NET.rtt*.7+(performance.now()-d.c)*.3:performance.now()-d.c;
+  else if(d.t==='full'){stat('That room is full (6 players).',1);leave();}
+  else if(d.t==='end'){if(NET.racing){NET.racing=false;flash('The host ended the race',2.5);setTimeout(showMenu,1200);}}
+  else if(d.t==='bye'){NET.byeSeen=1;}
+  else if(d.t==='gone'&&NET.racing){const c=cars[d.k];if(c&&c.net&&!c.dnf){c.dnf=true;c.ns=null;if(state==='race')rcMsg(c.name.toUpperCase()+String(d.why||' retired').toUpperCase(),'info');}}}
+ function hostLost(){if(!NET.on||NET.host)return;const code=NET.code,wasRacing=NET.racing;NET.hc=null;
+  if(wasRacing){// keep racing: the AI cars carry on locally, the other players drop out
+   for(const c of cars){if(!c.net)continue;if(c.aiIdx!=null){c.net=false;c.sk=AIS[c.aiIdx].sk*DIFF[opt.diff].f;c.v=c.vl;}else{c.dnf=true;}c.ns=null;}
+   NET.racing=false;rcMsg('CONNECTION TO THE HOST LOST · RACING ON','info');}
+  if(NET.byeSeen){NET.on=false;ses(null);stat('The host closed the room.',1);ui();return;}
+  NET.on=false;ui();join(code,true);}
+
+ // ---- shared: start, car states
+ function begin(m){NET.grid=m.g;NET.lo=m.lo;Object.assign(opt,m.o);NET.cs={};NET.racing=true;
+  NET.allowSetup=1;try{startRace();}finally{NET.allowSetup=0;}
+  if(!NET.host&&NET.rtt)lightsT+=Math.min(.4,NET.rtt/2000);updSummary();}
+ function pack(c,k){let f=(c.drs?1:0)|(c.dnf?2:0)|(c.hidden?4:0)|(c.brk>.2||c.ax<-6?16:0);
+  if(c.isP?rc.pStop>.8:c.inc)f|=8;
+  return [k,+c.s.toFixed(2),+c.off.toFixed(2),+c.h.toFixed(3),+c.vl.toFixed(2),c.lap,c.gear,Math.round(c.rpm),+(c.steer||0).toFixed(3),c.thr>.5?1:0,f,c.fin==null?-1:+c.fin.toFixed(3)];}
+ function apply(a){const k=a[0],c=cars[k];if(!c||!c.net)return;
+  c.ns={s:a[1],off:a[2],h:a[3],vl:a[4],lap:a[5],gear:a[6],rpm:a[7],st:a[8],thr:a[9],fl:a[10],fin:a[11],t:performance.now()};}
+ setInterval(()=>{if(!NET.on||!NET.racing||!player||state==='menu')return;const me=cars.indexOf(player);
+  if(NET.host){const d=[];cars.forEach((c,k)=>{if(!c.net)d.push(pack(c,k));else if(NET.cs[k])d.push(NET.cs[k]);});toAll({t:'st',d});}
+  else send(NET.hc,{t:'st',d:pack(player,me)});},66);
+ setInterval(ping,2000);
+ // heartbeat: a player who goes quiet for 7 s (closed the game, lost signal) is dropped
+ setInterval(()=>{if(!NET.on)return;const now=performance.now();
+  if(NET.host){for(const id in NET.conns){if(NET.seen[id]&&now-NET.seen[id]>7000)drop(id);else if(!NET.seen[id])NET.seen[id]=now;}}
+  else if(NET.hc&&now-NET.hseen>7000){const c=NET.hc;NET.hc=null;try{c.close();}catch(e){}hostLost();}},1000);
+
+ // ---- hooks called from the race code
+ NET.onStart=()=>{if(!NET.on)return false;if(NET.host)hostStart();else{flash('Waiting for the host to start',1.6);stat('Waiting for the host to start the race…');}return true;};
+ NET.restart=()=>{if(NET.host){hostStart();setPause(false);}else flash('Only the host can restart an online race',2);};
+ NET.leftRace=()=>{if(!NET.on||!NET.racing)return;NET.racing=false;if(NET.host){toAll({t:'end'});lobby();}else send(NET.hc,{t:'quit'});};
+ function leave(){if(NET.host)toAll({t:'bye'});NET.leftRace();ses(null);const p=NET.peer;Object.assign(NET,{on:false,host:false,racing:false,code:null,hc:null,conns:{},players:[],grid:null,retry:0});setTimeout(()=>{try{p&&p.destroy();}catch(e){}},300);stat('');ui();}
+ function rcNote(m){if(state==='race')rcMsg(m.toUpperCase(),'info');}
+ function netErr(e){const t=e&&e.type;return t==='network'||t==='server-error'||t==='socket-error'?'Could not reach the online service. Check your internet connection and try again.':t==='browser-incompatible'?'This browser does not support online races.':'Online connection failed. Please try again.';}
+
+ // ---- lobby UI
+ const startBtn=$('start'),startHTML=startBtn.innerHTML;
+ function ui(){const on=NET.on;$('nOff').hidden=on;$('nOn').hidden=!on;$('nRoom').textContent=NET.code||'-----';
+  $('nList').innerHTML=NET.players.map(p=>{const l=LIVERIES[p.liv]||LIVERIES[0],me=(p.id===NET.myId);
+   return `<div class="np${me?' me':''}"><i style="background:linear-gradient(90deg,#${l.c.toString(16).padStart(6,'0')} 60%,#${l.a.toString(16).padStart(6,'0')} 60%)"></i><span>${p.name}${me?' (you)':''}</span>${p.wait?'<small>joins next race</small>':''}${p.host?'<em class="h">HOST</em>':''}</div>`;}).join('')
+   +(on&&NET.players.length<2?'<p class="nnote">Waiting for friends to join…</p>':'');
+  const max=Math.max(0,MAXP-NET.players.length);NET.ai=Math.min(NET.ai,max);
+  $('nAi').innerHTML=Array.from({length:max+1},(_,i)=>`<button aria-pressed="${NET.ai===i}" data-a="${i}" ${NET.host?'':'disabled'}>${i===0?'None':i}</button>`).join('');
+  if(on&&!NET.host){startBtn.disabled=true;startBtn.innerHTML='Waiting for host <span>'+NET.players.length+' in room</span>';}
+  else if(on){startBtn.disabled=false;startBtn.innerHTML='Start online race <span>'+NET.players.length+' player'+(NET.players.length>1?'s':'')+'</span>';}
+  else{startBtn.disabled=false;startBtn.innerHTML=startHTML;}
+  const tag=$('netTag');if(tag){tag.hidden=!on;tag.textContent='ONLINE · '+(NET.code||'')+' · '+NET.players.length+' in room'+(NET.host?' · host':NET.rtt?' · '+Math.round(NET.rtt)+' ms':'');}
+  if(window.updSummary)updSummary();}
+ $('nAi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!NET.host)return;NET.ai=+b.dataset.a;lobby();});
+ $('nCreate').onclick=()=>{try{localStorage.setItem('apexname',myName());}catch(e){}create();};
+ $('nJoin').onclick=()=>{try{localStorage.setItem('apexname',myName());}catch(e){}NET.retry=0;join($('nCode').value);};
+ $('nCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('nJoin').click();}});
+ $('nCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
+ $('nLeave').onclick=leave;
+ $('nCopy').onclick=async()=>{const url=location.origin+location.pathname+'#room='+NET.code,txt='Race me in Apex Line GP! Room code '+NET.code;
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Apex Line GP',text:txt,url});return;}await navigator.clipboard.writeText(url);stat('Invite link copied: '+url);}catch(e){stat('Invite link: '+url);}};
+ $('menu').addEventListener('click',e=>{if(NET.on&&e.target.closest('#liv'))setTimeout(hello,0);});
+ const sumOld=window.updSummary;window.updSummary=()=>{sumOld();if(NET.on){const s=$('summary');s.insertAdjacentHTML('afterbegin','<span>Online · '+NET.code+' · '+NET.players.length+(NET.players.length>1?' players':' player')+'</span>');}};
+ setInterval(()=>{if(NET.on){const t=$('netTag');if(t&&!NET.host&&NET.rtt)t.textContent='ONLINE · '+NET.code+' · '+NET.players.length+' in room · '+Math.round(NET.rtt)+' ms';}},2000);
+ addEventListener('beforeunload',()=>{if(NET.on&&NET.racing)NET.leftRace();});
+
+ // ---- resume after a reload (circuit change) or open an invite link
+ const tab=t=>{const b=document.querySelector('.tabs [data-t="'+t+'"]');if(b)b.click();};
+ const s=ses(),inv=(location.hash.match(/room=([A-Za-z0-9]{5})/)||[])[1];
+ if(s&&s.code){tab('online');s.host?create(s.code,true):join(s.code,true);}
+ else if(inv){tab('online');$('nCode').value=inv.toUpperCase();join(inv);}
+ ui();
+}
+/* remote cars: follow the latest state from the network, predicted forward and eased in */
+function stepNet(c,dt){const S=c.ns;if(!S){c.v=c.vl=0;return;}
+ const age=Math.min(.35,(performance.now()-S.t)/1000),P=S.lap*LEN+S.s+S.vl*age;let e=P-(c.lap*LEN+c.s);
+ if(Math.abs(e)>60){c.lap=S.lap;c.s=((S.s%LEN)+LEN)%LEN;e=0;}
+ c.v=c.vl=Math.max(0,S.vl);c.s+=c.vl*dt+e*Math.min(1,dt*5);
+ while(c.s>=LEN){c.s-=LEN;c.lap++;onLine(c);}while(c.s<0){c.s+=LEN;c.lap--;}
+ c.off+=(S.off-c.off)*Math.min(1,dt*8);let dh=S.h-c.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.h+=dh*Math.min(1,dt*10);
+ const fi=c.s/DS,i0=Math.floor(fi),t=fi-i0,i=wrap(i0),j=wrap(i0+1);c.i=i;
+ c.x=PX[i]+(PX[j]-PX[i])*t+SX(i)*c.off;c.z=PZ[i]+(PZ[j]-PZ[i])*t+SZ(i)*c.off;
+ c.ax+=(((c.vl-(c.pv??c.vl))/dt)-c.ax)*Math.min(1,dt*4);c.pv=c.vl;c.lat=c.vl*c.vl*K[i];
+ c.gear=S.gear;c.rpm+=(S.rpm-c.rpm)*Math.min(1,dt*12);c.steer+=(S.st-c.steer)*Math.min(1,dt*12);c.thr=S.thr;c.drs=S.fl&1;c.brk=S.fl&16?1:0;
+ c.dnf=!!(S.fl&2);const hid=!!(S.fl&4);if(hid!==c.hidden){c.hidden=hid;c.m.g.visible=!hid;}c.netInc=!!(S.fl&8);
+ if(S.fin>=0&&c.fin!==S.fin){c.fin=S.fin;c.finLaps=Math.max(0,S.lap-1);}
+ c.vx=Math.sin(c.h)*c.vl;c.vz=Math.cos(c.h)*c.vl;}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();

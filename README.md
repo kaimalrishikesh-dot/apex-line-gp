@@ -39,6 +39,12 @@ A free 3D open-wheel racing game that runs in your browser. No install, no accou
 
 Everything is one self-contained HTML file. It loads three.js (r128) and its example add-ons from public CDNs, and fonts from Google Fonts, so it needs an internet connection.
 
+## Race with friends
+
+Open the **Online** tab, choose **Create a room**, and share the 5-letter code or the invite link. Friends open the game (the website or the Android app), type the code and join. Up to 6 players, plus AI cars to fill the grid. The host picks the circuit, weather and race settings and starts the race; each player drives their own car, and the host's game runs the AI cars and shares them with everyone.
+
+Players connect directly to each other through [PeerJS](https://peerjs.com/) (WebRTC), so no game server is needed. Some strict networks (certain mobile carriers, school or office Wi-Fi) block direct connections; if joining fails, try a different network.
+
 On phones and tablets, slide your thumb on the steering pad (left) and use the GAS and BRAKE pedals (right). Turn the phone sideways to race.
 
 The `android/` folder holds the Android app, which shows this same live site full-screen, so it updates whenever the site does. Privacy policy: [privacy.html](https://kaimalrishikesh-dot.github.io/apex-line-gp/privacy.html) (the game collects no data).
