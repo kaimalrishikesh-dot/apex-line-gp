@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Apex Line GP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -133,6 +133,34 @@ td{padding:7px 6px;border-bottom:1px solid var(--line)}td:last-child{text-align:
 tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 .sw-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 24px "Barlow Condensed",sans-serif;color:var(--mute)}
+
+/* phone controls */
+#spad{position:relative;display:flex;align-items:center;justify-content:space-between;width:min(42vw,320px);height:104px;padding:0 22px;border-radius:52px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none;color:var(--mute);font-size:20px}
+#spad i{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);transition:transform .12s}
+#spad.on i{transition:none;background:rgba(255,255,255,.34)}
+.touch .peds{align-items:flex-end;gap:12px}
+.touch .peds button{width:96px;height:104px;border-radius:22px;font-size:20px;letter-spacing:.04em;touch-action:none}
+.touch .peds button[data-k=g]{height:128px;background:rgba(46,204,113,.22);border-color:rgba(46,204,113,.6)}
+.touch .peds button[data-k=b]{background:rgba(255,59,48,.2);border-color:rgba(255,59,48,.55)}
+.touch .peds button.on[data-k=g]{background:rgba(46,204,113,.5)}.touch .peds button.on[data-k=b]{background:rgba(255,59,48,.48)}
+#rot{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);padding:14px 20px;gap:10px;align-items:center;font-weight:600;z-index:5;white-space:nowrap}#rot b{font-size:26px}
+@media (pointer:coarse) and (orientation:portrait){#rot{display:flex}}
+@media (max-width:500px){#spad{width:40vw;padding:0 14px}.touch .peds{gap:8px}.touch .peds button{width:74px;font-size:17px}}
+/* phone held sideways: compact HUD so the road stays visible */
+@media (pointer:coarse) and (max-height:540px){
+ .tl{top:8px;left:max(8px,env(safe-area-inset-left));gap:6px}.tl .box{padding:4px 10px}.tl b{font-size:22px}
+ .tr{top:8px;right:max(8px,env(safe-area-inset-right));padding:4px 10px;min-width:0;gap:0}.tr b{font-size:22px}.tr span:not(.lbl){font-size:15px}
+ .ctl{top:8px;gap:6px}.ctl span{display:none}.ctl button{min-height:40px;padding:0 12px}
+ #tower{top:62px;left:max(8px,env(safe-area-inset-left));transform:scale(.72);transform-origin:top left}
+ #map,#gm,.hint{display:none!important}
+ #rcfeed{top:62px;right:max(8px,env(safe-area-inset-right));width:min(250px,32vw)}
+ #lights{top:22%}
+ .dash{bottom:6px;transform:translateX(-50%) scale(.6);transform-origin:bottom center}
+ .touch{padding:0 max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left));align-items:flex-end}
+ #spad{height:92px;width:min(34vw,300px)}#spad i{width:70px;height:70px;margin:-35px 0 0 -35px}
+ .touch .peds button{width:84px;height:92px}.touch .peds button[data-k=g]{height:112px}
+ .mshell{padding-top:14px;gap:10px}.brand h1{font-size:40px}#tdesc{display:none}
+}
 </style>
 </head>
 <body>
@@ -159,8 +187,10 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
   <div id="flag" class="box" hidden></div><div class="sbsi box" id="sbsL"></div><div class="sbsi box" id="sbsR"></div><div id="rcfeed"></div><div id="tower"></div>
   <div class="hint box" id="hint">C camera · L line · P pause · R restart</div>
   <div class="touch">
-    <div><button data-k="l" aria-label="Steer left">◀</button><button data-k="r" aria-label="Steer right">▶</button></div>
-    <div><button data-k="b">BRAKE</button><button data-k="g">GAS</button></div>
+    <div id="spad" role="slider" aria-label="Steering: slide your thumb left or right" aria-valuemin="-1" aria-valuemax="1"><span>◀</span><i></i><span>▶</span></div>
+    <div class="peds"><button data-k="b">BRAKE</button><button data-k="g">GAS</button></div>
+  </div>
+  <div id="rot" class="box"><b>⟲</b> Turn your phone sideways to race
   </div>
 </div>
 <div id="msg"></div>
@@ -1835,7 +1865,7 @@ function setupRace(){
 
 /* ---------- input ---------- */
 let drsReq=false;
-const keys={},touch={l:0,r:0,g:0,b:0},gpS={u:false,d:false};
+const keys={},touch={l:0,r:0,g:0,b:0,ax:0,an:0},gpS={u:false,d:false};
 addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat)return;
  if(e.code==='KeyC'&&state!=='menu')cycleCam(e.shiftKey?-1:1);
  if((e.code==='KeyP'||e.code==='Escape')&&(state==='grid'||state==='race'||state==='done'))setPause(!paused);
@@ -1853,7 +1883,8 @@ function readInput(){let thr=(keys.ArrowUp||keys.KeyW||touch.g)?1:0,brk=(keys.Ar
  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
  if(gp){const ax=gp.axes[0]||0;if(Math.abs(ax)>.08)st=-Math.sign(ax)*Math.pow(Math.abs(ax),1.4);const rt=gp.buttons[7]?gp.buttons[7].value:0,lt=gp.buttons[6]?gp.buttons[6].value:0;thr=Math.max(thr,rt,gp.buttons[0]&&gp.buttons[0].pressed?1:0);brk=Math.max(brk,lt,gp.buttons[2]&&gp.buttons[2].pressed?1:0);}
  if(gp){const up=gp.buttons[5]&&gp.buttons[5].pressed,dn=gp.buttons[4]&&gp.buttons[4].pressed;if(gp.buttons[3]&&gp.buttons[3].pressed)drsReq=true;if(up&&!gpS.u)shiftGear(1);if(dn&&!gpS.d)shiftGear(-1);gpS.u=up;gpS.d=dn;}
- return {thr,brk,st,an:!!(gp&&Math.abs(gp.axes[0]||0)>.08)};}
+ if(touch.an&&!(gp&&Math.abs(gp.axes[0]||0)>.08))st=touch.ax;
+ return {thr,brk,st,an:!!(touch.an||(gp&&Math.abs(gp.axes[0]||0)>.08))};}
 
 /* ---------- audio ---------- */
 let ac=null,au={},muted=false;
@@ -2411,6 +2442,21 @@ $('start').onclick=startRace;$('resume').onclick=()=>setPause(false);$('restart'
   $('summary').innerHTML=ch.map(t=>`<span>${t}</span>`).join('');};
  $('menu').addEventListener('click',()=>setTimeout(updSummary,0));updSummary();
  addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('menu').hidden&&!(e.target&&e.target.closest&&e.target.closest('button')))startRace();});}
+
+/* ---------- phone controls: analog steering pad, app mode ---------- */
+{const pad=$('spad');
+ if(pad){const knob=pad.querySelector('i');let id=null;
+  const set=x=>{const r=pad.getBoundingClientRect();let v=((x-r.left)/r.width)*2-1;v=Math.max(-1,Math.min(1,v));
+   const d=.07;let s=Math.abs(v)<d?0:Math.sign(v)*Math.pow((Math.abs(v)-d)/(1-d),1.25);
+   touch.ax=-s;touch.an=1;knob.style.transform='translateX('+(s*(r.width/2-r.height/2)).toFixed(1)+'px)';pad.classList.add('on');};
+  const end=e=>{if(e.pointerId!==id)return;id=null;touch.ax=0;touch.an=0;knob.style.transform='';pad.classList.remove('on');};
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;try{pad.setPointerCapture(id);}catch(_){}set(e.clientX);});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId===id){e.preventDefault();set(e.clientX);}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>pad.addEventListener(t,end));}
+ // inside the Android app: no download or install buttons, the app already is both
+ if(/ApexLineApp/.test(navigator.userAgent)){document.documentElement.classList.add('inapp');const f=$('dl')&&$('dl').closest('.field');if(f)f.hidden=true;}
+ // Android back button (sent by the app): pause during a race, otherwise tell the app it may close
+ window.apexBack=()=>{if(state==='race'||state==='grid'){if(!paused)$('bPause').click();return 'paused';}return 'exit';};}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();

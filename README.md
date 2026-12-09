@@ -39,6 +39,10 @@ A free 3D open-wheel racing game that runs in your browser. No install, no accou
 
 Everything is one self-contained HTML file. It loads three.js (r128) and its example add-ons from public CDNs, and fonts from Google Fonts, so it needs an internet connection.
 
+On phones and tablets, slide your thumb on the steering pad (left) and use the GAS and BRAKE pedals (right). Turn the phone sideways to race.
+
+The `android/` folder holds the Android app, which shows this same live site full-screen, so it updates whenever the site does. Privacy policy: [privacy.html](https://kaimalrishikesh-dot.github.io/apex-line-gp/privacy.html) (the game collects no data).
+
 ## License
 
 Released under the [MIT License](LICENSE).
