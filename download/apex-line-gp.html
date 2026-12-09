@@ -188,6 +188,13 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 #netTag{position:absolute;bottom:52px;right:16px;font:600 12px Inter,sans-serif;color:var(--mute);padding:4px 10px;border-radius:20px;background:var(--glass);border:1px solid var(--line);pointer-events:none;white-space:nowrap}
 
 /* music */
+.mopen{display:flex;justify-content:space-between;align-items:center;gap:14px 20px;flex-wrap:wrap;padding:18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:8px;max-width:720px}
+.mopen b{font-size:18px}.mopen p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.45;max-width:380px}
+.nrow .ncta{background:var(--red);border-color:transparent;color:#fff}.nrow .ncta:hover{background:var(--red);filter:brightness(1.1)}
+#mNote:empty{display:none}#mNote{margin:0 0 12px}[data-t=music] .field{margin-top:14px}
+.ncta.mgo{min-height:52px;padding:0 24px;font-size:16px}
+.mdet{margin-top:8px;max-width:720px}.mdet summary{cursor:pointer;color:var(--mute);font-size:14px;padding:8px 0}.mdet[open] summary{margin-bottom:12px}
+.desk-only{}@media (pointer:coarse){.desk-only{display:none!important}}
 .txt.mlink{max-width:420px;flex:1;min-width:200px}
 .mslot{height:352px;border-radius:14px;border:1px dashed var(--line);margin:4px 0 14px;max-width:620px}
 .mslot.has{border-color:transparent}
@@ -273,13 +280,18 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
       <p id="nStat" class="nnote nstat" role="status"></p>
     </section>
     <section class="tabp" data-t="music" role="tabpanel">
-      <div class="field"><label class="lbl" for="mLink">Your Spotify music <i>a playlist, album or song</i></label>
-        <div class="nrow"><input id="mLink" class="txt mlink" placeholder="Paste a Spotify link" autocomplete="off" spellcheck="false"><button id="mLoad" class="ncta">Load</button></div>
-        <p class="nnote">In Spotify, open a playlist, album or song, tap <b>Share → Copy link</b>, and paste it here.</p></div>
-      <div id="mSlot" class="mslot"><div class="mempty">♫<span>Your Spotify player will appear here</span></div></div>
-      <p class="nnote mhelp">Full songs play when you're logged in to Spotify in this browser (use <b>Log in</b> in the player, or sign in at open.spotify.com, then come back). Otherwise Spotify plays 30-second previews. Your music keeps playing while you race; tap <b>♫</b> on the race screen to see the player.<span class="inapp-only"> In the Android app, the easiest way is to play music in the Spotify app and switch back: the game's sound plays alongside it.</span></p>
+      <div class="mopen">
+        <div><b>Race to your own music</b><p>Open Spotify, start a playlist, then come back here. Your music keeps playing while you race.</p></div>
+        <div class="nrow"><button id="mOpen" class="ncta mgo">♫ Open Spotify</button><button id="mApp" class="desk-only">Spotify desktop app</button></div>
+      </div>
+      <p id="mNote" class="nnote" role="status"></p>
       <div class="field"><label class="lbl" for="vol">Game sound <i>turn it down to hear your music over the engine</i></label><div class="nrow"><input type="range" id="vol" min="0" max="100" step="5"><b id="volv" class="volv"></b></div></div>
-      <div class="nrow"><button id="mClear" hidden>Remove player</button></div>
+      <details class="mdet" id="mDet"><summary>Or show a Spotify player inside the game</summary>
+        <div class="field"><label class="lbl" for="mLink">Playlist, album or song link <i>Share → Copy link in Spotify</i></label>
+          <div class="nrow"><input id="mLink" class="txt mlink" placeholder="Paste a Spotify link" autocomplete="off" spellcheck="false"><button id="mLoad">Load</button><button id="mClear" hidden>Remove</button></div></div>
+        <div id="mSlot" class="mslot"><div class="mempty">♫<span>The player appears here</span></div></div>
+        <p class="nnote">Full songs play when you're logged in to Spotify in this browser; otherwise Spotify plays 30-second previews. Tap <b>♫</b> on the race screen to see this player.</p>
+      </details>
     </section>
     <section class="tabp" data-t="assists" role="tabpanel">
       <div class="field"><span class="lbl">Driving assists <i>turn off for full simulation</i></span><div id="assist"></div></div>
@@ -2774,12 +2786,12 @@ function stepNet(c,dt){const S=c.ns;if(!S){c.v=c.vl=0;return;}
   if(!m)m=s.match(new RegExp('^spotify:('+TYPES+'):([A-Za-z0-9]{10,40})$'));return m?{type:m[1],id:m[2]}:null;}
  function load(s,quiet){const p=parse(s);if(!p){if(!quiet)link.setCustomValidity('That is not a Spotify link'),link.reportValidity(),setTimeout(()=>link.setCustomValidity(''),2500);return false;}
   url='https://open.spotify.com/embed/'+p.type+'/'+p.id+'?utm_source=generator&theme=0';if(fr.src!==url)fr.src=url;
-  try{localStorage.setItem('apexmusic',s);}catch(e){}box.classList.remove('off');slot.classList.add('has');$('mClear').hidden=false;bM.hidden=false;place();return true;}
- function clear(){url=null;fr.removeAttribute('src');fr.src='about:blank';box.classList.add('off');slot.classList.remove('has');$('mClear').hidden=true;bM.hidden=true;mini=false;try{localStorage.removeItem('apexmusic');}catch(e){}place();}
+  try{localStorage.setItem('apexmusic',s);}catch(e){}box.classList.remove('off');slot.classList.add('has');$('mClear').hidden=false;place();return true;}
+ function clear(){url=null;fr.removeAttribute('src');fr.src='about:blank';box.classList.add('off');slot.classList.remove('has');$('mClear').hidden=true;mini=false;try{localStorage.removeItem('apexmusic');}catch(e){}place();}
  // the player is never moved in the page (that would restart the music): it is only placed over the right spot
  function place(){const menuOn=!$('menu').hidden,tabOn=document.querySelector('.tabp.on[data-t="music"]');box.classList.remove('mini');
   if(!url){box.style.left='-10000px';return;}
-  if(menuOn&&tabOn){const r=slot.getBoundingClientRect();Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  const r0=slot.getBoundingClientRect();if(menuOn&&tabOn&&r0.width>0&&r0.height>0){const r=r0;Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
    box.style.clipPath=`inset(${Math.max(0,-r.top)}px 0 ${Math.max(0,r.bottom-innerHeight)}px 0)`;}
   else if(!menuOn&&mini){const w=Math.min(380,innerWidth-24);box.classList.add('mini');box.style.clipPath='';Object.assign(box.style,{left:Math.max(12,(innerWidth-w)/2)+'px',top:'auto',width:w+'px',height:'152px'});box.style.top=(innerHeight-152-(matchMedia('(pointer:coarse)').matches?140:150))+'px';}
   else{box.style.left='-10000px';box.style.clipPath='';}}
@@ -2787,7 +2799,22 @@ function stepNet(c,dt){const S=c.ns;if(!S){c.v=c.vl=0;return;}
  $('mLoad').onclick=()=>load(link.value);
  link.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();load(link.value);}});
  link.addEventListener('paste',()=>setTimeout(()=>load(link.value,true),0));
- $('mClear').onclick=clear;bM.onclick=()=>{mini=!mini;bM.setAttribute('aria-pressed',mini);};$('mHide').onclick=()=>{mini=false;bM.setAttribute('aria-pressed',false);};
+ $('mClear').onclick=clear;
+ // open the real Spotify: the app on phones and in the Android app, a new tab (or the desktop app) on computers
+ const UA=navigator.userAgent,inApp=/ApexLineApp/.test(UA),android=/Android/i.test(UA),ios=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+ const note=m=>{$('mNote').textContent=m||'';};
+ function openSpotify(app){note('');
+  if(inApp){location.href='spotify:';note("Opening the Spotify app… If nothing happens, install Spotify from the Play Store.");return;}
+  if(android){location.href='intent://open#Intent;scheme=spotify;package=com.spotify.music;S.browser_fallback_url='+encodeURIComponent('https://open.spotify.com/')+';end';return;}
+  if(ios){const t0=Date.now();location.href='spotify:';setTimeout(()=>{if(!document.hidden&&Date.now()-t0<2500)location.href='https://open.spotify.com/';},1500);return;}
+  if(app){location.href='spotify:';note('If your computer has the Spotify app, it opens now (your browser may ask first).');return;}
+  const w=window.open('https://open.spotify.com/','_blank');
+  note(w?'Spotify opened in a new tab. Start your music there, then come back to this tab.':'Your browser blocked the new tab. Allow pop-ups for this site, or open open.spotify.com yourself.');}
+ $('mOpen').onclick=()=>openSpotify(false);$('mApp').onclick=()=>openSpotify(true);
+ // race screen: show the in-game player if there is one, otherwise open Spotify
+ bM.hidden=false;bM.onclick=()=>{if(url){mini=!mini;bM.setAttribute('aria-pressed',mini);}else{if(state==='race'&&!paused&&!(window.NET&&NET.racing))setPause(true);openSpotify(false);}};
+ // let the game's sound mix with music from other apps (iPhone / iPad Safari)
+ try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}$('mHide').onclick=()=>{mini=false;bM.setAttribute('aria-pressed',false);};
  // game volume, so music can be heard over the engine
  const vol=$('vol'),vv=$('volv');if(opt.vol==null)opt.vol=80;vol.value=opt.vol;vv.textContent=opt.vol+'%';
  vol.addEventListener('input',()=>{opt.vol=+vol.value;vv.textContent=opt.vol+'%';if(window.__au&&__au.master)__au.master.gain.setTargetAtTime(.75*opt.vol/100,__au.ctx.currentTime,.05);try{localStorage.setItem('apexline',JSON.stringify(opt));}catch(e){}});

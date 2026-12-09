@@ -41,7 +41,7 @@ Everything is one self-contained HTML file. It loads three.js (r128) and its exa
 
 ## Your own music
 
-Open the **Music** tab and paste a Spotify playlist, album or song link (Share → Copy link in Spotify). Spotify's own player appears; log in to Spotify in the same browser for full songs (otherwise Spotify plays 30-second previews). The music keeps playing during races, and the ♫ button on the race screen shows the player. The **Game sound** slider turns the engine down so you can hear your music. In the Android app, the simplest option is to play music from the Spotify app; the game's sound plays alongside it.
+Open the **Music** tab and press **Open Spotify**. On a phone (or in the Android app) this opens the Spotify app; on a computer it opens Spotify in a new tab, or the desktop app. Start your music, come back, and race: it keeps playing. The **Game sound** slider turns the engine down so you can hear it. You can also paste a Spotify link to show Spotify's player inside the game.
 
 ## Race with friends
 
