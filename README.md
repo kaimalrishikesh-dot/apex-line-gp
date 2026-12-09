@@ -39,6 +39,10 @@ A free 3D open-wheel racing game that runs in your browser. No install, no accou
 
 Everything is one self-contained HTML file. It loads three.js (r128) and its example add-ons from public CDNs, and fonts from Google Fonts, so it needs an internet connection.
 
+## Your own music
+
+Open the **Music** tab and paste a Spotify playlist, album or song link (Share → Copy link in Spotify). Spotify's own player appears; log in to Spotify in the same browser for full songs (otherwise Spotify plays 30-second previews). The music keeps playing during races, and the ♫ button on the race screen shows the player. The **Game sound** slider turns the engine down so you can hear your music. In the Android app, the simplest option is to play music from the Spotify app; the game's sound plays alongside it.
+
 ## Race with friends
 
 Open the **Online** tab, choose **Create a room**, and share the 5-letter code or the invite link. Friends open the game (the website or the Android app), type the code and join. Up to 6 players, plus AI cars to fill the grid. The host picks the circuit, weather and race settings and starts the race; each player drives their own car, and the host's game runs the AI cars and shares them with everyone.
