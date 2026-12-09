@@ -218,6 +218,41 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 #music.off iframe{display:none}
 #mHide{position:absolute;top:-12px;right:-12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#16191e;color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:none}
 #music.mini #mHide{display:block}
+
+/* leaderboards & accounts */
+.acct{display:flex;justify-content:space-between;align-items:center;gap:12px 18px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:16px;max-width:760px}
+.acct b{font-size:17px}.acct p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:1.45;max-width:420px}
+.acct:empty{display:none}
+.lbsel{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.lbna{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:14px;cursor:pointer}.lbna input{accent-color:var(--red);width:18px;height:18px}
+.lbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:760px}
+.lbcol{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03);min-height:120px}
+.lbcol h3,.lbh{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lbh{margin:20px 0 10px}
+.lbl2{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-height:340px;overflow:auto}
+.lbl2 li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;font-size:14.5px}
+.lbl2 li:nth-child(odd){background:rgba(255,255,255,.035)}
+.lbl2 li .r{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:700}
+.lbl2 li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbl2 li .n small{color:var(--mute);margin-left:6px;font-size:12px}
+.lbl2 li .t{font-variant-numeric:tabular-nums;font-weight:700}
+.lbl2 li.me{background:rgba(255,59,48,.18)!important;outline:1px solid rgba(255,59,48,.5)}
+.lbl2 li.gap{display:block;text-align:center;color:var(--mute);padding:2px;background:none!important}
+.lbl2 .mt{display:block;grid-template-columns:none;color:var(--mute);font-size:14px;line-height:1.5;padding:8px 2px;background:none!important}
+.lbl2 li .r.g1{color:#ffd60a}.lbl2 li .r.g2{color:#d8dde3}.lbl2 li .r.g3{color:#e0995e}
+.aid{font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:2px 6px;border-radius:10px;background:rgba(255,255,255,.12);color:var(--mute);margin-left:6px;vertical-align:1px}
+.lbstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;max-width:760px}
+.lbstats div{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.03)}
+.lbstats b{display:block;font:italic 800 30px/1 "Barlow Condensed",sans-serif}.lbstats span{color:var(--mute);font-size:12.5px}
+.acctbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 2px;font-size:14px;color:var(--mute)}
+.acctbar button{min-height:34px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,59,48,.7);background:rgba(255,59,48,.16);color:#fff;font:600 13.5px Inter,sans-serif;cursor:pointer}
+.acctbar .ok{color:#8fe3a6}
+.rlb{margin:12px 0 4px;display:grid;gap:8px}.rlb:empty{display:none}
+.rlb .pb{color:#ffd60a;font-weight:700}.rlb .card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.05);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rlb .card p{margin:0;color:var(--mute);font-size:14px;max-width:360px}
+.authov{z-index:60;background:rgba(4,6,9,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+.authbox{width:min(420px,100%);display:flex;flex-direction:column;gap:8px;padding:22px}
+.authbox h2{margin:0}.authbox .txt{max-width:none}.authtabs{margin:6px 0 4px}.authbox .nrow{margin-top:8px}
+.ahint:empty,.nstat:empty{display:none}
 </style>
 </head>
 <body>
@@ -255,11 +290,11 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 <div id="menu" class="ov menu2" hidden>
   <div class="mshell">
     <header class="mhead">
-      <div class="brand"><h1>APEX LINE <em>GP</em></h1><p id="tdesc"></p></div>
+      <div class="brand"><h1>APEX LINE <em>GP</em></h1><div id="acctBar" class="acctbar" hidden></div><p id="tdesc"></p></div>
     </header>
     <div class="mstart box"><div id="summary" class="chips"></div><button class="go" id="start">Start race <span>Enter ↵</span></button></div>
     <nav class="tabs" role="tablist" aria-label="Settings">
-      <button role="tab" data-t="race" aria-selected="true">Race</button><button role="tab" data-t="online" aria-selected="false">Online</button><button role="tab" data-t="music" aria-selected="false">Music</button><button role="tab" data-t="car" aria-selected="false">Car</button><button role="tab" data-t="assists" aria-selected="false">Assists</button><button role="tab" data-t="rc" aria-selected="false">Race control</button><button role="tab" data-t="display" aria-selected="false">Display</button><button role="tab" data-t="keys" aria-selected="false">Controls</button>
+      <button role="tab" data-t="race" aria-selected="true">Race</button><button role="tab" data-t="board" aria-selected="false">Leaderboards</button><button role="tab" data-t="online" aria-selected="false">Online</button><button role="tab" data-t="music" aria-selected="false">Music</button><button role="tab" data-t="car" aria-selected="false">Car</button><button role="tab" data-t="assists" aria-selected="false">Assists</button><button role="tab" data-t="rc" aria-selected="false">Race control</button><button role="tab" data-t="display" aria-selected="false">Display</button><button role="tab" data-t="keys" aria-selected="false">Controls</button>
     </nav>
     <section class="tabp on" data-t="race" role="tabpanel">
       <div class="field"><span class="lbl">Circuit <i>changing circuit reloads the page</i></span><div class="cards" id="trk"></div></div>
@@ -272,6 +307,20 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
       <div class="field"><span class="lbl">Tyre compound <i>softer grips more but wears faster</i></span><div class="cards tyres" id="tyre"></div></div>
       <div class="field"><span class="lbl">Wing level <i>more downforce, more drag</i></span><div class="opts seg" id="wing"></div></div>
       <div class="field"><span class="lbl">Steering response <i>Direct turns fastest; Smooth suits beginners</i></span><div class="opts seg" id="steer"></div></div>
+    </section>
+    <section class="tabp" data-t="board" role="tabpanel">
+      <div id="acct" class="acct"></div>
+      <div class="lbsel">
+        <div class="opts seg" id="lbTrk" aria-label="Circuit"></div>
+        <div class="opts seg" id="lbWet" aria-label="Conditions"><button data-w="0" aria-pressed="true">Dry</button><button data-w="1" aria-pressed="false">Wet</button></div>
+        <label class="lbna"><input type="checkbox" id="lbNoAid"> No assists only</label>
+      </div>
+      <div class="lbgrid">
+        <div class="lbcol"><h3>World</h3><ol id="lbWorld" class="lbl2"></ol></div>
+        <div class="lbcol"><h3>Your best laps</h3><ol id="lbMine" class="lbl2"></ol></div>
+      </div>
+      <h3 class="lbh">Career</h3>
+      <div id="lbStats" class="lbstats"></div>
     </section>
     <section class="tabp" data-t="online" role="tabpanel">
       <div class="field"><label class="lbl" for="nName">Your driver name</label><input id="nName" class="txt" maxlength="14" autocomplete="nickname" spellcheck="false"></div>
@@ -330,7 +379,7 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
   </div>
 </div>
 <div id="pause" class="ov" hidden><div class="panel box"><h2>Paused</h2><div class="opts"><button id="resume">Resume</button><button id="restart">Restart race</button><button id="tomenu">Main menu</button></div></div></div>
-<div id="results" class="ov" hidden><div class="panel box"><h2 id="rtitle">Race result</h2><table id="rtable"></table><div class="opts"><button id="again">Race again</button><button id="menu2">Main menu</button></div></div></div>
+<div id="results" class="ov" hidden><div class="panel box"><h2 id="rtitle">Race result</h2><table id="rtable"></table><div id="rLB" class="rlb"></div><div class="opts"><button id="again">Race again</button><button id="menu2">Main menu</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Sky.js"></script>
@@ -339,6 +388,14 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<div id="auth" class="ov authov" hidden><form class="panel box authbox" id="authF" autocomplete="on">
+  <h2 id="authT">Sign in</h2><p class="nnote" id="authSub">Save your records, career and settings, and put your laps on the world leaderboard.</p>
+  <div class="opts seg authtabs"><button type="button" data-m="in" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">Create account</button></div>
+  <label class="lbl" for="aUser">Username</label><input id="aUser" class="txt" name="username" autocomplete="username" maxlength="14" spellcheck="false" autocapitalize="off" required>
+  <label class="lbl" for="aPass">Password</label><input id="aPass" class="txt" type="password" name="password" autocomplete="current-password" maxlength="72" required>
+  <p class="nnote ahint" id="aHint"></p><p class="nnote nstat err" id="aErr" role="alert"></p>
+  <div class="nrow"><button type="submit" class="ncta" id="aGo">Sign in</button><button type="button" id="aNo">Not now</button></div>
+</form></div>
 <div id="music" aria-label="Spotify player"><iframe id="mFrame" title="Spotify player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><button id="mHide" aria-label="Hide music player">×</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
@@ -813,6 +870,7 @@ function fullNearest(x,z){let bi=0,bd=1e9;for(let i=0;i<N;i++){const d=(PX[i]-x)
 
 function clearCars(){cars.forEach(c=>scene.remove(c.m.g));cars=[];}
 function setupRace(){
+ if(window.LB&&LB.newRace)LB.newRace();
  if(window.NET&&NET.on&&NET.racing&&!NET.allowSetup&&state!=='menu'){NET.restart();return;}
  clearCars();rcReset();computeProfile();skP.fill(0);skG.attributes.position.needsUpdate=true;
  const order=[0,1,2,'P',3,4];
@@ -949,8 +1007,8 @@ function trackInfo(c){c.i=nearest(c.i,c.x,c.z);const i=c.i,dx=c.x-PX[i],dz=c.z-P
  if(c.prevS>LEN-80&&s<80){c.lap++;onLine(c);}else if(c.prevS<80&&s>LEN-80)c.lap--;c.prevS=c.s=s;}
 function onLine(c){if((state!=='race'&&state!=='done')||c.dnf)return;
  if(c.lap>=2&&c.lapT!=null&&!(c.isP&&rc.lapInv)){const lt=raceT-c.lapT;if(lt>20&&(rc.fl==null||lt<rc.fl.t)){rc.fl={t:lt,c};if(c.lap>2)rcMsg('FASTEST LAP · CAR '+c.num+' ('+abbr(c)+') · '+fmt(lt),'g');}}c.lapT=raceT;
- if(c.fin==null&&(c.lap>opt.laps||(rc.cheq&&c.lap>=1))){c.fin=raceT;c.finLaps=c.lap-1;if(!rc.cheq){rc.cheq=true;rcMsg('CHEQUERED FLAG','g');}if(c.isP)finishRace();}
- if(c.isP&&c.fin==null){if(c.lap>=2){const lt=raceT-lapStart;lastLap=lt;$('tlast').textContent=fmt(lt)+(rc.lapInv?' ×':'');if(rc.lapInv){if(rc.lapWhy)rcMsg('CAR '+c.num+' (YOU) · LAP '+(c.lap-1)+' TIME DELETED · '+rc.lapWhy,'info');}else if(bestLap==null||lt<bestLap){bestLap=lt;$('tbest').textContent=fmt(lt);$('tbest').classList.add('pb');}}rc.lapInv=false;rc.lapWhy=null;if(rc.scRestart){rc.scRestart=false;rc.drsLap=c.lap+2;}
+ if(c.fin==null&&(c.lap>opt.laps||(rc.cheq&&c.lap>=1))){c.fin=raceT;c.finLaps=c.lap-1;if(!rc.cheq){rc.cheq=true;rcMsg('CHEQUERED FLAG','g');}if(c.isP){if(window.LB&&LB.finish)LB.finish(c);finishRace();}}
+ if(c.isP&&c.fin==null){if(c.lap>=2){const lt=raceT-lapStart;lastLap=lt;$('tlast').textContent=fmt(lt)+(rc.lapInv?' ×':'');if(rc.lapInv){if(rc.lapWhy)rcMsg('CAR '+c.num+' (YOU) · LAP '+(c.lap-1)+' TIME DELETED · '+rc.lapWhy,'info');}else{if(window.LB&&LB.lap)LB.lap(lt);if(bestLap==null||lt<bestLap){bestLap=lt;$('tbest').textContent=fmt(lt);$('tbest').classList.add('pb');}}}rc.lapInv=false;rc.lapWhy=null;if(rc.scRestart){rc.scRestart=false;rc.drsLap=c.lap+2;}
   if(c.lap>=1)lapStart=raceT;if(c.lap===opt.laps&&opt.laps>1)flash('Final lap');else if(c.lap>1)flash('Lap '+c.lap);}}
 function stepPlayer(c,dt,inp){c.thr=inp.thr;for(let k=0;k<4;k++)physStep(c,dt/4,inp);c.v=Math.hypot(c.vx,c.vz);gearbox(c,dt);}
 const surfAt=(o,i)=>{const a=Math.abs(o);if(a<HW+.3)return 1;if(a<HW+KERB)return KON[i]?(wx.wet?.75:.9):(wx.wet?.62:.8);const t=(o>0?SFP:SFN)[i];return t===1?(wx.wet?.7:.82):t===2?.38:.5;};
@@ -1695,6 +1753,145 @@ function stepNet(c,dt){const S=c.ns;if(!S){c.v=c.vl=0;return;}
  const vol=$('vol'),vv=$('volv');if(opt.vol==null)opt.vol=80;vol.value=opt.vol;vv.textContent=opt.vol+'%';
  vol.addEventListener('input',()=>{opt.vol=+vol.value;vv.textContent=opt.vol+'%';if(window.__au&&__au.master)__au.master.gain.setTargetAtTime(.75*opt.vol/100,__au.ctx.currentTime,.05);try{localStorage.setItem('apexline',JSON.stringify(opt));}catch(e){}});
  const saved=(()=>{try{return localStorage.getItem('apexmusic');}catch(e){return null;}})();if(saved){link.value=saved;load(saved,true);}else box.classList.add('off');}
+
+window.APEX_DB=window.APEX_DB||{"url": "", "key": ""};
+/* ---------- leaderboards, personal records, career stats and player accounts ---------- */
+const LB=window.LB={};
+{
+ // The world leaderboard and accounts live in a Supabase database (see supabase/setup.sql).
+ // Only the public "publishable" key is here: the database lets it call the game's functions and nothing else.
+ const CFG=Object.assign({url:'',key:''},window.APEX_DB||{});
+ const online=()=>!!(CFG.url&&CFG.key);
+ const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+ const STAT0={races:0,wins:0,podiums:0,laps:0,fl:0,km:0};
+ let P=ls('apexprog')||{};P.rec=P.rec||{};P.stats=Object.assign({},STAT0,P.stats||{});
+ let S=ls('apexsess');                       // {token, username} while signed in
+ const K=(t,w)=>t+(w?'w':'d');
+ const aids=()=>!!(opt.tc||opt.abs||opt.sc||opt.sa);
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmtMs=ms=>fmt(ms/1000);
+ let ideal=null;const idealLap=()=>{if(ideal==null){let s=0;for(let i=0;i<N;i++)s+=DS/Math.max(5,VT[i]);ideal=s;}return ideal;};
+
+ // ---------- database calls ----------
+ async function api(fn,args){
+  const h={'apikey':CFG.key,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.key))h.Authorization='Bearer '+CFG.key;
+  const r=await fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{})});
+  const txt=await r.text();let d=null;try{d=txt?JSON.parse(txt):null;}catch(e){}
+  if(!r.ok){const m=(d&&(d.message||d.hint))||'The server did not answer. Check your connection.';if(/signed out/i.test(m))signedOut();throw new Error(m);}
+  return d;}
+
+ // ---------- local progress ----------
+ const save=()=>{ls('apexprog',P);cloudSoon();};
+ const race={best:null,pb:false,world:null,laps:0};
+ LB.lap=lt=>{const ms=Math.round(lt*1000),t=opt.trk,w=!!wx.wet,a=aids();
+  P.stats.laps++;P.stats.km=+(P.stats.km+LEN/1000).toFixed(2);race.laps++;
+  if(lt<idealLap()*.9)return;                       // not a believable lap: never recorded
+  const k=K(t,w),list=P.rec[k]=P.rec[k]||[],prevBest=list.length?list[0].ms:null;
+  list.push({ms,a,ty:opt.tyre,d:Date.now()});list.sort((x,y)=>x.ms-y.ms);list.length=Math.min(list.length,10);
+  if(race.best==null||ms<race.best)race.best=ms;
+  if(prevBest==null||ms<prevBest){race.pb=true;if(prevBest!=null)flash('Personal best!',1.6);}
+  const catBest=Math.min(...list.filter(x=>x.a===a).map(x=>x.ms));
+  if(S&&online()&&ms<=catBest)api('post_lap',{p_token:S.token,p_track:t,p_wet:w,p_assists:a,p_lap_ms:ms,p_tyre:opt.tyre,p_livery:opt.liv})
+   .then(r=>{if(r){race.world=r.rank;resLine();}}).catch(()=>{});
+  save();};
+ LB.finish=c=>{const pos=1+cars.filter(o=>o!==c&&o.fin!=null&&o.fin<c.fin&&!o.dnf).length;
+  P.stats.races++;if(pos===1)P.stats.wins++;if(pos<=3)P.stats.podiums++;if(rc.fl&&rc.fl.c===c)P.stats.fl++;race.pos=pos;save();};
+ LB.newRace=()=>{Object.assign(race,{best:null,pb:false,world:null,laps:0,pos:null});};
+
+ // ---------- cloud save ----------
+ const OPTK=['liv','tyre','wing','diff','laps','tc','abs','sc','sa','auto','steer','line','rules','inc','start','vol','bb','trk','wx'];
+ const pack=()=>({v:1,rec:P.rec,stats:P.stats,opt:Object.fromEntries(OPTK.filter(k=>opt[k]!==undefined).map(k=>[k,opt[k]])),music:ls('apexmusic')||null,saved:Date.now()});
+ let cloudT=null;function cloudSoon(){if(!S||!online())return;clearTimeout(cloudT);cloudT=setTimeout(()=>api('save_progress',{p_token:S.token,p_progress:pack()}).catch(()=>{}),2500);}
+ function merge(cp){// keep the best of both: fastest laps, highest counters
+  cp=cp||{};const rec=JSON.parse(JSON.stringify(P.rec));
+  for(const k in (cp.rec||{})){const l=(rec[k]||[]).concat(cp.rec[k]||[]),seen=new Set();rec[k]=l.sort((a,b)=>a.ms-b.ms).filter(x=>{const id=x.ms+'_'+x.d;if(seen.has(id))return false;seen.add(id);return true;}).slice(0,10);}
+  const st={...STAT0};for(const k in STAT0)st[k]=Math.max(+(P.stats[k]||0),+((cp.stats||{})[k]||0));
+  P.rec=rec;P.stats=st;let reload=false;
+  if(cp.opt&&!ls('apexsynced_'+S.username)){// first sign-in on this device: take the saved settings
+   for(const k in cp.opt){if(opt[k]!==cp.opt[k]){if(k==='trk'||k==='wx')reload=true;opt[k]=cp.opt[k];}}
+   try{localStorage.setItem('apexline',JSON.stringify(opt));}catch(e){}reload=true;}
+  if(cp.music&&!ls('apexmusic'))ls('apexmusic',cp.music);
+  ls('apexsynced_'+S.username,1);ls('apexprog',P);return reload;}
+
+ // ---------- accounts ----------
+ function signedOut(){S=null;ls('apexsess',null);ui();}
+ async function signIn(mode,u,p){const r=await api(mode==='up'?'sign_up':'sign_in',{p_username:u,p_password:p});
+  S={token:r.token,username:r.username};ls('apexsess',S);
+  try{localStorage.setItem('apexname',r.username);}catch(e){}const nn=$('nName');if(nn)nn.value=r.username;
+  const reload=merge(r.progress);await api('save_progress',{p_token:S.token,p_progress:pack()}).catch(()=>{});
+  // laps set before signing in go on the world board too (the best of each kind per circuit and conditions)
+  for(const k in P.rec){const t=parseInt(k),w=k.endsWith('w');for(const as of [true,false]){const b=(P.rec[k]||[]).find(x=>x.a===as);
+   if(b&&b.ms>=idealLap()*.9&&t===opt.trk)await api('post_lap',{p_token:S.token,p_track:t,p_wet:w,p_assists:as,p_lap_ms:b.ms,p_tyre:b.ty,p_livery:opt.liv}).catch(()=>{});
+   else if(b&&t!==opt.trk&&b.ms>=40000)await api('post_lap',{p_token:S.token,p_track:t,p_wet:w,p_assists:as,p_lap_ms:b.ms,p_tyre:b.ty,p_livery:opt.liv}).catch(()=>{});}}
+  if(reload&&state==='menu'){location.reload();return;}ui();}
+ async function signOutNow(){const t=S&&S.token;signedOut();if(t)api('sign_out',{p_token:t}).catch(()=>{});}
+ function deleteAcct(){if(!S)return;openAuth('del');}
+
+ // sign-in dialog
+ let mode='in';const dlg=$('auth');
+ function openAuth(m,why){if(!online())return;mode=m||'in';$('aErr').textContent='';$('authSub').textContent=why||'Save your records, career and settings, and put your laps on the world leaderboard.';setMode();dlg.hidden=false;setTimeout(()=>(mode==='del'?$('aPass'):$('aUser')).focus(),50);}
+ function setMode(){const del=mode==='del';document.querySelectorAll('.authtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  document.querySelector('.authtabs').hidden=del;$('aUser').closest('form').querySelector('label[for=aUser]').hidden=del;$('aUser').hidden=del;$('aUser').required=!del;
+  if(del){$('authT').textContent='Delete your account?';$('aGo').textContent='Delete my account';$('authSub').textContent='This permanently deletes the account '+(S?S.username:'')+', its saved progress and its leaderboard laps. Your progress stays on this device. Enter your password to confirm.';$('aHint').textContent='';$('aPass').autocomplete='current-password';return;}
+  $('authT').textContent=mode==='up'?'Create your account':'Sign in';$('aGo').textContent=mode==='up'?'Create account':'Sign in';
+  $('aPass').autocomplete=mode==='up'?'new-password':'current-password';
+  $('aHint').textContent=mode==='up'?'Pick a username (3–14 letters or numbers) and a password of at least 6 characters. There is no email, so keep your password somewhere safe.':'';}
+ document.querySelector('.authtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;setMode();}});
+ $('aNo').onclick=()=>{dlg.hidden=true;if(mode!=='del')ls('apexnag',Date.now());};
+ $('authF').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();const g=$('aGo');g.disabled=true;$('aErr').textContent='';
+  try{if(mode==='del'){await api('delete_account',{p_token:S.token,p_password:$('aPass').value});signedOut();}else await signIn(mode,$('aUser').value.trim(),$('aPass').value);dlg.hidden=true;$('aPass').value='';}catch(err){$('aErr').textContent=err.message;}g.disabled=false;});
+ dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('aNo').click();});
+
+ // ---------- screens ----------
+ const TN=()=>TRACKS.map(t=>t.n);let sel={t:opt.trk,w:!!wx.wet?1:0,na:false};
+ $('lbTrk').innerHTML=TN().map((n,i)=>`<button data-t="${i}" aria-pressed="${i===sel.t}">${esc(n)}</button>`).join('');
+ document.querySelectorAll('#lbWet button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===sel.w));
+ $('lbTrk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel.t=+b.dataset.t;document.querySelectorAll('#lbTrk button').forEach(x=>x.setAttribute('aria-pressed',x===b));boards();});
+ $('lbWet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel.w=+b.dataset.w;document.querySelectorAll('#lbWet button').forEach(x=>x.setAttribute('aria-pressed',x===b));boards();});
+ $('lbNoAid').addEventListener('change',e=>{sel.na=e.target.checked;boards();});
+ const medal=r=>r<=3?' g'+r:'';
+ let reqN=0;
+ async function boards(){
+  const mine=(P.rec[K(sel.t,sel.w)]||[]).filter(x=>!sel.na||!x.a);
+  $('lbMine').innerHTML=mine.length?mine.map((x,i)=>`<li><span class="r">${i+1}</span><span class="n">${new Date(x.d).toLocaleDateString()}${x.a?'<span class="aid">ASSISTS</span>':''}<small>${COMP[x.ty]?COMP[x.ty].n:''}</small></span><span class="t">${fmtMs(x.ms)}</span></li>`).join('')
+   :`<li class="mt">No laps here yet. Finish a lap on ${esc(TN()[sel.t])} in ${sel.w?'the rain':'the dry'} to set a time.</li>`;
+  const W=$('lbWorld');
+  if(!online()){W.innerHTML='<li class="mt">The world leaderboard is not switched on yet.</li>';return;}
+  const n=++reqN;W.innerHTML='<li class="mt">Loading…</li>';
+  try{const rows=await api('leaderboard',{p_track:sel.t,p_wet:!!sel.w,p_no_assists:sel.na,p_limit:50,p_token:S?S.token:null});if(n!==reqN)return;
+   let last=0;W.innerHTML=rows&&rows.length?rows.map(r=>{const gap=r.rank>last+1?'<li class="gap">⋯</li>':'';last=r.rank;
+    return gap+`<li class="${r.me?'me':''}"><span class="r${medal(r.rank)}">${r.rank}</span><span class="n">${esc(r.username)}${r.assists?'<span class="aid">ASSISTS</span>':''}</span><span class="t">${fmtMs(r.lap_ms)}</span></li>`;}).join('')
+    :'<li class="mt">No world times here yet. Be the first!</li>';
+   if(!S)W.insertAdjacentHTML('beforeend','<li class="mt">Sign in to put your laps on this board.</li>');}
+  catch(e){if(n===reqN)W.innerHTML=`<li class="mt">Couldn't load the world leaderboard. ${esc(e.message)}</li>`;}}
+ function stats(){const s=P.stats;const c=[[s.races,'Races'],[s.wins,'Wins'],[s.podiums,'Podiums'],[s.fl,'Fastest laps'],[s.laps,'Laps'],[Math.round(s.km),'Kilometres']];
+  $('lbStats').innerHTML=c.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');}
+ function ui(){
+  const A=$('acct'),bar=$('acctBar');
+  if(!online()){A.innerHTML='';bar.hidden=true;}
+  else if(S){A.innerHTML=`<div><b>Signed in as ${esc(S.username)}</b><p>Your records, career and settings are saved to your account, and your best laps go on the world leaderboard.</p></div><div class="nrow"><button id="aOut">Sign out</button><button id="aDel">Delete account</button></div>`;
+   bar.hidden=false;bar.innerHTML=`<span class="ok">● Signed in as ${esc(S.username)}</span>`;}
+  else{A.innerHTML=`<div><b>Save your progress</b><p>Sign in so your records, career and settings are kept on every device, and your laps go on the world leaderboard.</p></div><div class="nrow"><button class="ncta" id="aIn">Sign in</button><button id="aUp">Create account</button></div>`;
+   bar.hidden=false;bar.innerHTML='<span>Your progress is only on this device.</span><button id="aBar">Sign in to save it</button>';}
+  const q=id=>document.getElementById(id);
+  if(q('aIn'))q('aIn').onclick=()=>openAuth('in');if(q('aUp'))q('aUp').onclick=()=>openAuth('up');if(q('aBar'))q('aBar').onclick=()=>openAuth('in');
+  if(q('aOut'))q('aOut').onclick=signOutNow;if(q('aDel'))q('aDel').onclick=deleteAcct;
+  stats();boards();}
+ // results screen: personal best, world rank, and a nudge to sign in
+ function resLine(){const R=$('results');if(R.hidden)return;const el=$('rLB');let h='';
+  if(race.best!=null)h+=`<div>Best lap <b>${fmtMs(race.best)}</b>${race.pb?' <span class="pb">· New personal best on '+esc(TRACKS[opt.trk].n)+'!</span>':''}${race.world?` · World #${race.world}`:''}</div>`;
+  if(online()&&!S)h+=`<div class="card"><p><b>Save your progress.</b> Sign in to keep your records and career, and put this lap on the world leaderboard.</p><div class="nrow"><button class="ncta" id="rIn">Sign in</button><button id="rUp">Create account</button></div></div>`;
+  el.innerHTML=h;const a=document.getElementById('rIn'),b=document.getElementById('rUp');
+  if(a)a.onclick=()=>openAuth('in','Sign in to save this race, your records and your career.');if(b)b.onclick=()=>openAuth('up','Create an account to save this race, your records and your career.');
+  }
+ new MutationObserver(resLine).observe($('results'),{attributes:true,attributeFilter:['hidden']});
+ document.querySelector('.tabs [data-t="board"]').addEventListener('click',()=>{stats();boards();});
+ $('menu').addEventListener('click',e=>{if(e.target.closest('.opts')&&!e.target.closest('#lbTrk,#lbWet'))cloudSoon();});
+ // refresh the account from the server (settings or records saved on another device)
+ if(S&&online())api('get_progress',{p_token:S.token}).then(r=>{if(r){merge(r.progress);ui();}}).catch(()=>{});
+ // ask once in a while: on the first visit after a couple of races, at most every 3 days
+ if(online()&&!S&&P.stats.races>=1&&Date.now()-(ls('apexnag')||0)>3*864e5)setTimeout(()=>{if(state==='menu'&&$('auth').hidden)openAuth('in','Sign in to save your progress: your records, career and settings, on any device.');},1500);
+ ui();}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();

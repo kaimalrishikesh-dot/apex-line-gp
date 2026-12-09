@@ -51,6 +51,10 @@ handle it under their own privacy policies:</p>
 <h2>Online races</h2>
 <p>If you create or join an online room, the game uses the free <a href="https://peerjs.com/">PeerJS</a> service to introduce your device to the other players' devices, and Google and Cloudflare STUN servers to find a route between them. After that, the game connects directly to the other players in the room, so, as with any direct connection, they can see your device's IP address. Only your chosen driver name, livery and car position are sent, and only while you are in the room. Nothing is stored after you leave.</p>
 
+<h2>Accounts, saved progress and leaderboards</h2>
+<p>Signing in is optional. If you create an account, the game stores on its database (hosted by <a href="https://supabase.com/privacy">Supabase</a>): your username, your password as a one-way bcrypt hash (nobody can read it back), your saved progress (records, career stats and game settings), and the lap times you set. Your username and best lap times are shown publicly on the world leaderboard. No email address, real name or location is collected.</p>
+<p><b>Deleting your account:</b> in the game, open <b>Leaderboards</b>, choose <b>Delete account</b> and enter your password. This permanently removes the account, its saved progress and its leaderboard laps straight away. You can do this from the website (kaimalrishikesh-dot.github.io/apex-line-gp) as well as the Android app. If you have forgotten your password, ask on the game's GitHub issues page and include your username.</p>
+
 <h2>Spotify music</h2>
 <p>If you paste a Spotify link in the Music tab, the game shows Spotify's own player. Spotify then handles your Spotify login and listening under the <a href="https://www.spotify.com/legal/privacy-policy/">Spotify privacy policy</a>. The game only remembers the link you pasted, on your device. Apex Line GP never sees your Spotify account or password.</p>
 

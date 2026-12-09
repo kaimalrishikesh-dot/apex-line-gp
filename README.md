@@ -39,6 +39,10 @@ A free 3D open-wheel racing game that runs in your browser. No install, no accou
 
 Everything is one self-contained HTML file. It loads three.js (r128) and its example add-ons from public CDNs, and fonts from Google Fonts, so it needs an internet connection.
 
+## Leaderboards and accounts
+
+The **Leaderboards** tab shows your own best laps on every circuit (dry and wet) and your career stats, kept on your device. Players can create an account (username and password) to save their progress across devices and put their best laps on the world leaderboard. Accounts and the world board use a free [Supabase](https://supabase.com) database; `supabase/setup.sql` creates everything it needs, and the game talks to it only through those functions.
+
 ## Your own music
 
 Open the **Music** tab and press **Open Spotify**. On a phone (or in the Android app) this opens the Spotify app; on a computer it opens Spotify in a new tab, or the desktop app. Start your music, come back, and race: it keeps playing. The **Game sound** slider turns the engine down so you can hear it. You can also paste a Spotify link to show Spotify's player inside the game.
