@@ -2,7 +2,11 @@
 
 A free 3D open-wheel racing game that runs in your browser. No install, no account.
 
-**Play:** open `index.html`, or visit the GitHub Pages link for this repository once Pages is turned on.
+**Play online:** https://kaimalrishikesh-dot.github.io/apex-line-gp/
+
+**Download (plays offline):** [apex-line-gp.html](https://github.com/kaimalrishikesh-dot/apex-line-gp/raw/main/download/apex-line-gp.html). Save the file, then open it in any modern browser. It works without internet.
+
+**Install as an app:** open the online version in Chrome or Edge and click **Install as app** in the menu. On iPhone or iPad, tap Share, then Add to Home Screen.
 
 ## What's in it
 
@@ -37,7 +41,9 @@ Everything is one self-contained HTML file. It loads three.js (r128) and its exa
 
 ## License
 
-Released under the [MIT License](LICENSE). The three.js library it loads is also MIT-licensed.
+Released under the [MIT License](LICENSE).
+
+The offline download bundles [three.js](https://github.com/mrdoob/three.js) r128 and its example add-ons, Copyright © 2010-2021 three.js authors, also under the MIT License.
 
 ## Credits
 
