@@ -8,6 +8,11 @@
 <meta property="og:title" content="Apex Line GP">
 <meta property="og:description" content="Free 3D open-wheel racing in your browser: three circuits, weather, Safety Car, flags and penalties.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://kaimalrishikesh-dot.github.io/apex-line-gp/icon-512.png">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -165,6 +170,8 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
       </div>
     </div>
     <button class="go" id="start">Start race</button>
+    <div class="opts" style="margin-top:10px"><button id="dl">Download game (plays offline)</button><button id="inst" hidden>Install as app</button></div>
+    <p id="dlnote" style="font-size:14px;color:var(--mute);margin:8px 0 0"></p>
     <details><summary>Controls</summary><div class="keys">
       <b>↑ / W</b><span>Throttle</span><b>↓ / S / Space</b><span>Brake · reverse when stopped</span>
       <b>← → / A D</b><span>Steer</span><b>C / Shift+C</b><span>Next / previous camera: chase, far chase, T-cam, cockpit, nose, helicopter, trackside, TV, cinematic</span>
@@ -1189,6 +1196,25 @@ $('bCam').onclick=()=>{if(state!=='menu')cycleCam(1);};
 $('bPause').onclick=()=>{if(state!=='menu')setPause(!paused);};
 $('bRestart').onclick=()=>{if(state==='menu')return;setPause(false);$('results').hidden=true;setupRace();};
 $('start').onclick=startRace;$('resume').onclick=()=>setPause(false);$('restart').onclick=()=>{setPause(false);setupRace();};$('tomenu').onclick=showMenu;$('again').onclick=startRace;$('menu2').onclick=showMenu;
+/* ---------- download for offline play, and install as an app ---------- */
+{const GH='https://kaimalrishikesh-dot.github.io/apex-line-gp/',dl=$('dl'),inst=$('inst'),note=$('dlnote');let ask=null;
+ const hosted=/github\.io$/.test(location.hostname)||location.hostname==='localhost';
+ if(location.protocol==='file:')dl.hidden=true;
+ dl.onclick=async()=>{if(!hosted){note.innerHTML='Downloading works on the public version of the game: <a href="'+GH+'" target="_blank" rel="noopener">'+GH.replace('https://','')+'</a>';return;}
+  const label=dl.textContent;dl.disabled=true;dl.textContent='Preparing download…';
+  try{let html=await (await fetch(location.href.split('#')[0],{cache:'no-store'})).text();
+   // build one file that plays offline: put the 3D engine scripts inside it
+   for(const m of [...html.matchAll(/<script src="(https:[^"]+)"><\/script>/g)]){const js=await (await fetch(m[1])).text();html=html.replace(m[0],()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script>');}
+   html=html.replace(/<link rel="manifest"[^>]*>/,'').replace(/<link rel="(icon|apple-touch-icon)"[^>]*>/g,'');
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='apex-line-gp.html';document.body.appendChild(a);a.click();
+   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);note.textContent='Saved as apex-line-gp.html. Open it in any modern browser to play, even offline.';}
+  catch(e){note.textContent='The download could not be prepared. Check your connection and try again.';}
+  dl.disabled=false;dl.textContent=label;};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst.hidden=false;});
+ inst.onclick=async()=>{if(!ask)return;ask.prompt();try{await ask.userChoice;}catch(e){}ask=null;inst.hidden=true;};
+ if(hosted&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone)note.textContent='On iPhone or iPad: tap Share, then Add to Home Screen to install the game.';
+ try{if(hosted&&'serviceWorker' in navigator&&window.top===window)navigator.serviceWorker.register('sw.js');}catch(e){}}
+
 const ld=$('load');if(ld)ld.remove();
 showMenu();
 requestAnimationFrame(frame);
