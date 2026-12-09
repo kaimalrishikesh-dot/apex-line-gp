@@ -1392,7 +1392,14 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three');}
 /* ---------- settings (chosen before the world is built) ---------- */
-const LIVERIES=[{n:'Cobalt',c:0x0b3d91,a:0xf2f2f2,num:7},{n:'Ember',c:0xff6b1a,a:0x111111,num:7},{n:'Onyx',c:0x15171a,a:0xd4af37,num:7},{n:'Frost',c:0xeef1f4,a:0xd62828,num:7}];
+const LIVERIES=[{n:'Cobalt',c:0x0b3d91,a:0xf2f2f2,num:7},{n:'Ember',c:0xff6b1a,a:0x111111,num:7},{n:'Onyx',c:0x15171a,a:0xd4af37,num:7},{n:'Frost',c:0xeef1f4,a:0xd62828,num:7},
+ // team-inspired colour schemes (colours only: fictional names, no team marks)
+ {n:'Scarlet',c:0xcc0000,a:0xf5f5f5,t:0x15171a,num:7,team:1},{n:'Papaya',c:0xff8000,a:0x1b1d20,t:0x47c7fc,num:7,team:1},
+ {n:'Midnight',c:0x1b2a4a,a:0xd81e2c,t:0xffc906,num:7,team:1},{n:'Silverline',c:0xc2c7cc,a:0x101214,t:0x00d2be,num:7,team:1},
+ {n:'Racing Green',c:0x00594f,a:0xcedc00,t:0xf2f2f2,num:7,team:1},{n:'Rose & Azure',c:0x0a63c9,a:0xff87bc,t:0xf2f2f2,num:7,team:1},
+ {n:'Blanc',c:0xf2f2f2,a:0xb6191c,t:0x2a2d31,num:7,team:1},{n:'Indigo',c:0xf4f6fa,a:0x1634cc,t:0xe10600,num:7,team:1},
+ {n:'Ocean',c:0x0b1f4e,a:0x37bedd,t:0xf2f2f2,num:7,team:1},{n:'Titanium',c:0x9fa4a8,a:0x101214,t:0xe0002a,num:7,team:1},
+ {n:'Sable',c:0x111214,a:0xf2f2f2,t:0xa7a9ac,num:7,team:1}];
 const AIS=[{n:'R. Okafor',c:0x0f8a7a,a:0x0d1b2a,sk:.975,num:3},{n:'L. Brandt',c:0xb3121f,a:0xf1f1f1,sk:.965,num:16},{n:'M. Ishikawa',c:0xe9c46a,a:0x1d3557,sk:.955,num:22},{n:'T. Vasquez',c:0x6a2cbf,a:0xffd23f,sk:.945,num:31},{n:'S. Lindqvist',c:0x8d99a6,a:0x0a6f78,sk:.935,num:44}];
 const DIFF=[{n:'Rookie',f:.88},{n:'Pro',f:.94},{n:'Legend',f:.985}];
 let opt={s3d:0,liv:0,laps:3,diff:1,tc:1,abs:1,sa:1,sc:1,auto:1,steer:2,rules:1,inc:1,start:0,line:2,bb:.56,trk:0,wx:0,gfx:1,tyre:1,wing:1};
@@ -1775,7 +1782,9 @@ const shadowT=ctex(128,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.save();g.scale(1,h/w
 const shadowM=new THREE.MeshBasicMaterial({map:shadowT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-16});
 const unitRod=new THREE.CylinderGeometry(1,1,1,8);
 function hex(c){return '#'+c.toString(16).padStart(6,'0');}
-function liveryTex(col,acc,num,brand){return ctex(1024,512,(g,w,h)=>{g.fillStyle=hex(col);g.fillRect(0,0,w,h);
+function liveryTex(col,acc,num,brand,trim=acc){return ctex(1024,512,(g,w,h)=>{g.fillStyle=hex(col);g.fillRect(0,0,w,h);
+ g.fillStyle=hex(trim);g.beginPath();g.moveTo(0,222);g.lineTo(w*.55,186);g.lineTo(w*.92,222);g.lineTo(w*.92,290);g.lineTo(w*.55,326);g.lineTo(0,290);g.fill();
+ for(const yc of [128,384]){g.beginPath();g.moveTo(w*.26,yc+80);g.bezierCurveTo(w*.45,yc+18,w*.7,yc+48,w,yc-2);g.lineTo(w,yc+12);g.bezierCurveTo(w*.7,yc+62,w*.45,yc+32,w*.26,yc+80);g.fill();}
  const A=hex(acc);g.fillStyle=A;g.beginPath();g.moveTo(0,236);g.lineTo(w*.55,200);g.lineTo(w*.9,236);g.lineTo(w*.9,276);g.lineTo(w*.55,312);g.lineTo(0,276);g.fill();
  for(const yc of [128,384]){g.beginPath();g.moveTo(w*.28,yc+70);g.bezierCurveTo(w*.45,yc+10,w*.7,yc+40,w,yc-10);g.lineTo(w,yc+36);g.bezierCurveTo(w*.7,yc+80,w*.45,yc+50,w*.28,yc+70);g.fill();}
  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,440,w,72);g.fillRect(0,0,w,72);
@@ -1783,14 +1792,14 @@ function liveryTex(col,acc,num,brand){return ctex(1024,512,(g,w,h)=>{g.fillStyle
  const nc=(col>>16)+(col>>8&255)+(col&255)>480?'#111':'#fff';
  txt(String(num),w*.66,128,-1,-1,92,nc);txt(String(num),w*.66,384,1,1,92,nc);txt(String(num),w*.16,256,1,1,58,nc);
  txt(brand,w*.40,128,-1,-1,34,nc);txt(brand,w*.40,384,1,1,34,nc);});}
-function podTex(col,acc,brand){return ctex(512,256,(g,w,h)=>{g.fillStyle=hex(col);g.fillRect(0,0,w,h);g.fillStyle=hex(acc);g.fillRect(0,h*.5-14,w,28);g.fillRect(0,0,w,10);
+function podTex(col,acc,brand,trim=acc){return ctex(512,256,(g,w,h)=>{g.fillStyle=hex(col);g.fillRect(0,0,w,h);g.fillStyle=hex(trim);g.fillRect(0,h*.5-22,w,44);g.fillStyle=hex(acc);g.fillRect(0,h*.5-14,w,28);g.fillRect(0,0,w,10);
  const nc=(col>>16)+(col>>8&255)+(col&255)>480?'#111':'#fff';for(const [y,sx,sy] of [[h*.25,-1,-1],[h*.75,1,1]]){g.save();g.translate(w*.42,y);g.scale(sx,sy);g.font='italic 800 40px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=nc;g.fillText(brand,0,0);g.restore();}});}
-function makeCar(col,acc,num,brand){
+function makeCar(col,acc,num,brand,trim=acc){
  const car=new THREE.Group(),body=new THREE.Group();car.rotation.order='YXZ';car.add(body);
  const PP={metalness:.12,roughness:.34,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:.85};
- const paint=new THREE.MeshPhysicalMaterial({map:liveryTex(col,acc,num,brand),...PP});
- const podM=new THREE.MeshPhysicalMaterial({map:podTex(col,acc,brand),...PP});
- const accM=new THREE.MeshPhysicalMaterial({color:acc,...PP});
+ const paint=new THREE.MeshPhysicalMaterial({map:liveryTex(col,acc,num,brand,trim),...PP});
+ const podM=new THREE.MeshPhysicalMaterial({map:podTex(col,acc,brand,trim),...PP});
+ const accM=new THREE.MeshPhysicalMaterial({color:acc,...PP}),trimM=new THREE.MeshPhysicalMaterial({color:trim,...PP});
  const plainM=new THREE.MeshPhysicalMaterial({color:col,...PP});
  const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0,par=body)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;par.add(m);return m;};
  const rod=(a,b,r=.016,mat=carbonMat)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),6),mat);m.position.copy(A).lerp(B,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=true;body.add(m);};
@@ -1802,9 +1811,9 @@ function makeCar(col,acc,num,brand){
  add(GEO.floor,carbonMat,0,.1,0);
  // front wing: three elements, endplates, pylons
  add(GEO.fwMain,carbonMat,0,.1,3.12,.04);add(GEO.fwF1,accM,0,.15,2.86,.3);add(GEO.fwF2,plainM,0,.21,2.66,.5);
- [1,-1].forEach(s=>{add(new THREE.BoxGeometry(.02,.26,.6),carbonMat,s*.985,.24,2.82);add(new THREE.BoxGeometry(.024,.05,.6),accM,s*.985,.37,2.82);add(new THREE.BoxGeometry(.03,.13,.26),carbonMat,s*.08,.2,2.86);
+ [1,-1].forEach(s=>{add(new THREE.BoxGeometry(.02,.26,.6),carbonMat,s*.985,.24,2.82);add(new THREE.BoxGeometry(.024,.05,.6),trimM,s*.985,.37,2.82);add(new THREE.BoxGeometry(.03,.13,.26),carbonMat,s*.08,.2,2.86);
   // rear wing endplates, mirrors
-  add(new THREE.BoxGeometry(.02,.56,.7),carbonMat,s*.52,.86,-2.5);add(new THREE.BoxGeometry(.024,.08,.7),accM,s*.52,1.16,-2.5);add(new THREE.BoxGeometry(.15,.065,.05),plainM,s*.47,.73,.95);rod([s*.3,.64,.9],[s*.43,.72,.95],.01);});
+  add(new THREE.BoxGeometry(.02,.56,.7),carbonMat,s*.52,.86,-2.5);add(new THREE.BoxGeometry(.024,.08,.7),trimM,s*.52,1.16,-2.5);add(new THREE.BoxGeometry(.15,.065,.05),plainM,s*.47,.73,.95);rod([s*.3,.64,.9],[s*.43,.72,.95],.01);});
  add(GEO.rwMain,carbonMat,0,.92,-2.26,.12);const flap=add(GEO.rwFlap,accM,0,1.02,-2.6,.55);add(GEO.beam,carbonMat,0,.42,-2.3,.2);
  add(new THREE.BoxGeometry(.04,.46,.1),carbonMat,0,.73,-2.36);
  add(new THREE.BoxGeometry(1.0,.03,.48),carbonMat,0,.2,-2.18,.35);for(let k=-2;k<=2;k++)add(new THREE.BoxGeometry(.012,.17,.42),carbonMat,k*.2,.22,-2.18,.35);
@@ -1852,9 +1861,11 @@ function clearCars(){cars.forEach(c=>scene.remove(c.m.g));cars=[];}
 function setupRace(){
  clearCars();rcReset();computeProfile();skP.fill(0);skG.attributes.position.needsUpdate=true;
  const order=[0,1,2,'P',3,4];
+ // rivals wear the team colour schemes, never the same one as the player
+ const TP=[6,5,4,7,8,9,14,13,11,10,12].map(j=>LIVERIES[j]).filter(l=>l!==LIVERIES[opt.liv]);
  order.forEach((who,k)=>{const s=LEN-10-8*k,i=wrap(Math.round(s/DS)),off=k%2?-3:3;
-  const isP=who==='P',d=isP?{...LIVERIES[opt.liv],n:'You'}:AIS[who];
-  const m=makeCar(d.c,d.a,d.num,['VALLORA','KESTREL','NOVARIS','BRIOSKA','ORBITA','VALLORA'][k]);scene.add(m.g);
+  const isP=who==='P',d=isP?{...LIVERIES[opt.liv],n:'You'}:{...AIS[who],c:TP[who].c,a:TP[who].a,t:TP[who].t};
+  const m=makeCar(d.c,d.a,d.num,['VALLORA','KESTREL','NOVARIS','BRIOSKA','ORBITA','VALLORA'][k],d.t===undefined?d.a:d.t);scene.add(m.g);
   const c={m,name:d.n,col:d.c,isP,sk:isP?1:d.sk*DIFF[opt.diff].f,s,i,lap:0,off,offT:off,x:PX[i]+SX(i)*off,z:PZ[i]+SZ(i)*off,h:HA[i],vx:0,vz:0,v:0,vl:0,vs:0,steer:0,gear:1,rpm:4000,surf:1,slip:0,ax:0,lat:0,r:0,axl:0,ayl:0,aF:0,aR:0,wear:[0,0,0,0],tow:0,fyr:0,skid:0,shift:0,bT:150,drs:0,drsOk:0,wasZ:0,T:[CMP.inter?78:85,CMP.inter?78:85,CMP.inter?78:85,CMP.inter?78:85],fin:null,num:d.num,pen:0,penWhy:null,tl:0,dnf:false,inc:null,hidden:false,parked:false,dmgF:0,spinH:0,offLim:null,finLaps:0,blue:null,laneB:(Math.random()-.5)*.8,prevS:s};
   cars.push(c);if(isP)player=c;});
  raceT=0;lightsT=0;lightsOutAt=0;finishT=null;lapStart=0;lastLap=null;bestLap=null;state='grid';
@@ -2278,6 +2289,8 @@ function updCamera(dt){
  else{const [c,bd]=pickCam(tvCams,p,80);camera.position.set(c.x,c.y+7,c.z);camera.lookAt(p.x,py+.8,p.z);fov=Math.max(9,Math.min(50,1400/Math.max(bd,20)));fovRate=3;}
  if(shake>0){camera.position.x+=(Math.random()-.5)*shake*.25;camera.position.y+=(Math.random()-.5)*shake*.2;shake=Math.max(0,shake-dt*2);}
  if(state!=='menu'&&onboard(m)&&m>=2){camera.position.y+=Math.sin(performance.now()*.05)*kmh*.00004;}
+ // near clip: tiny only where the camera sits on the car; far cameras need it larger so cars keep depth precision against the road
+ {const nr=(m===2||m===3||m===4)?.1:(m===0||m===1)?.4:1.2;if(camera.near!==nr){camera.near=nr;camera.updateProjectionMatrix();}}
  if(Math.abs(camera.fov-fov)>.01){camera.fov+=(fov-camera.fov)*Math.min(1,dt*fovRate);camera.updateProjectionMatrix();updPointScale();}
  if(sky)sky.position.copy(camera.position);
  sun.target.position.set(p.x+fx*20,py,p.z+fz*20);sun.position.copy(sun.target.position).addScaledVector(sunDir,250);}
@@ -2429,8 +2442,8 @@ $('start').onclick=startRace;$('resume').onclick=()=>setPause(false);$('restart'
  const WXD=['Dry and sunny','Low sun, long shadows','Flat light, dry track','Wet track, low grip'];
  WX.forEach((w,k)=>{w.html=`<svg viewBox="0 0 200 78" aria-hidden="true">${WXI[k]}</svg>${w.n}<small>${WXD[k]}</small>`;});
  COMP.forEach(c=>{c.html=`<svg viewBox="0 0 120 54" aria-hidden="true"><circle cx="60" cy="27" r="24" fill="#16181b"/><circle cx="60" cy="27" r="18" fill="none" stroke="${c.col}" stroke-width="4"/><circle cx="60" cy="27" r="9" fill="#2b2d31"/></svg>${c.n}<small>${c.inter?'For a wet track':c.n==='Soft'?'Most grip, short life':c.n==='Hard'?'Least grip, long life':'All-rounder'}</small>`;});
- const carSVG=(c,a)=>`<svg viewBox="0 0 120 54" aria-hidden="true"><g transform="rotate(-90 60 27)"><rect x="52" y="-12" width="16" height="78" rx="7" fill="${H(c)}"/><rect x="57" y="-12" width="6" height="78" fill="${H(a)}"/><rect x="38" y="-14" width="44" height="7" rx="2" fill="${H(a)}"/><rect x="40" y="58" width="40" height="7" rx="2" fill="#16181b"/><rect x="40" y="2" width="9" height="15" rx="3" fill="#16181b"/><rect x="71" y="2" width="9" height="15" rx="3" fill="#16181b"/><rect x="39" y="40" width="10" height="16" rx="3" fill="#16181b"/><rect x="71" y="40" width="10" height="16" rx="3" fill="#16181b"/><circle cx="60" cy="27" r="4.5" fill="#0a0c10"/></g></svg>`;
- const LIVC=LIVERIES.map(l=>({...l,sw:1,html:carSVG(l.c,l.a)+l.n}));
+ const carSVG=(c,a,t)=>`<svg viewBox="0 0 120 54" aria-hidden="true"><g transform="rotate(-90 60 27)"><rect x="52" y="-12" width="16" height="78" rx="7" fill="${H(c)}"/><rect x="55.5" y="-12" width="9" height="78" fill="${H(t===undefined?a:t)}"/><rect x="57" y="-12" width="6" height="78" fill="${H(a)}"/><rect x="38" y="-14" width="44" height="7" rx="2" fill="${H(a)}"/><rect x="40" y="58" width="40" height="7" rx="2" fill="#16181b"/><rect x="40" y="2" width="9" height="15" rx="3" fill="#16181b"/><rect x="71" y="2" width="9" height="15" rx="3" fill="#16181b"/><rect x="39" y="40" width="10" height="16" rx="3" fill="#16181b"/><rect x="71" y="40" width="10" height="16" rx="3" fill="#16181b"/><circle cx="60" cy="27" r="4.5" fill="#0a0c10"/></g></svg>`;
+ const LIVC=LIVERIES.map(l=>({...l,sw:1,html:carSVG(l.c,l.a,l.t)+l.n}));
  opts('trk',TRACKS,'trk');opts('wx',WX,'wx');opts('tyre',COMP,'tyre');opts('liv',LIVC,'liv');
  // tabs
  const tabs=[...document.querySelectorAll('.tabs [role=tab]')];
