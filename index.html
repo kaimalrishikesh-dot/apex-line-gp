@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 
-<script>window.APEX_BUILD="2026.12.10.1451";</script>
+<script>window.APEX_BUILD="2026.12.10.1518";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -327,6 +327,7 @@ body.tt #tower,body.tt .tl .box:first-child{display:none}
 body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none}
 @keyframes voin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (max-width:600px){#vo{bottom:auto;top:150px}#voTxt{font-size:13.5px}}
+@media (max-height:500px) and (min-width:601px){#vo{left:12px;bottom:auto;top:184px;transform:none;max-width:min(330px,40vw);padding:7px 11px 8px;animation:none}#voTxt{font-size:12.5px}body:has(#results:not([hidden])) #vo,#vo.top{left:50%;transform:translateX(-50%);top:10px}}
 
 #updNote{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.35);font-size:13px}#updNote.go{background:rgba(34,211,107,.12);border-color:rgba(34,211,107,.4)}#updNote[hidden]{display:none}#updNote a{color:inherit}
 #errNote{position:fixed;left:12px;bottom:12px;z-index:50;max-width:min(560px,92vw);display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;background:rgba(120,20,16,.92);color:#fff;font-size:12.5px;line-height:1.35;box-shadow:0 8px 22px rgba(0,0,0,.4)}
@@ -1439,7 +1440,7 @@ function physStep(c,dt,inp){
  const lim2=wallAt(c.i,c.off)-CARW-.2;if(Math.abs(c.off)>lim2){const sg=Math.sign(c.off),i=c.i,sx=SX(i),sz=SZ(i),pen=Math.abs(c.off)-lim2;c.x-=sx*sg*pen;c.z-=sz*sg*pen;
   const vn=(c.vx*sx+c.vz*sz)*sg;if(vn>0){c.vx-=sx*sg*vn*1.3;c.vz-=sz*sg*vn*1.3;const sc=Math.max(.55,1-vn*.02);c.vx*=sc;c.vz*=sc;c.r=c.r*.3-sg*vn*.04*su;shake=Math.max(shake,Math.min(1,vn/15));if(c.isP)playerImpact(c,vn);}}}
 function stepAI(c,dt){if(c.parked){c.v=c.vl=c.ax=0;return;}
- if(state==='race'){let tv=VT[wrap(Math.round(c.s/DS)+4)]*c.sk;c.drs=0;
+ if(state==='race'||state==='done'){let tv=VT[wrap(Math.round(c.s/DS)+4)]*c.sk*(c.fin!=null&&state==='done'?.62:1);c.drs=0;
   if(rc.drsOn&&inDRS(c.i)&&!rc.sec[secOf(c.i)])for(const o of cars){if(o===c)continue;let ds=o.s-c.s;if(ds<-LEN/2)ds+=LEN;if(ds>0&&ds<Math.max(10,c.v)){tv*=1.035;c.drs=1;break;}}
   // avoidance
   let block=null;for(const o of cars){if(o===c)continue;let ds=o.s-c.s;if(ds<-LEN/2)ds+=LEN;if(ds>LEN/2)ds-=LEN;if(ds>0&&ds<16&&Math.abs(o.off-c.off)<2.6&&(!block||ds<block.ds))block={o,ds};}
@@ -2528,11 +2529,13 @@ opts('mode',[{n:'Grand Prix',v:0,html:'<b>Grand Prix</b><small>Race five rivals 
 const setupRace0=setupRace;
 setupRace=function(){RES.finalize();setupRace0.apply(this,arguments);const on=TT.on()&&!TT.prev;document.body.classList.toggle('tt',on);$('ttd').hidden=!on;if(!on)return;
  for(const c of cars)if(c!==player&&c.m&&c.m.g){scene.remove(c.m.g);freeTree(c.m.g);}cars=[player];
- const c=player,i0=wrap(N-Math.round(320/DS)),a=HA[i0],sp=Math.max(25,VT[i0]*.82);
- Object.assign(c,{x:LX[i0],z:LZ[i0],h:a,r:0,steer:0,off:LINE[i0],offT:LINE[i0],i:i0,s:i0*DS,prevS:i0*DS,lap:0,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,v:sp,vl:sp});
+ const c=player;
+ // a flying start: just past the line, on the straight, already timing (the line on every circuit comes out of a long last corner)
+ const i0=wrap(Math.round(2/DS)),a=HA[i0],sp=Math.max(25,Math.min(VT[i0]*.85,78));
+ Object.assign(c,{x:LX[i0],z:LZ[i0],h:a,r:0,steer:0,off:LINE[i0],offT:LINE[i0],i:i0,s:i0*DS,prevS:i0*DS,lap:1,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,v:sp,vl:sp});
  let g=1;while(g<NG&&12500*sp/TOP[g]>11200)g++;c.gear=g;c.rpm=12500*sp/TOP[g];c.T.fill(CMP.tc);
  state='race';raceT=0;lapStart=0;lightsT=lightsOutAt=0;$('lights').hidden=true;rc.startPos=null;
- TT.cur.fill(NaN);TT.lastI=-1;TT.dnfT=0;TT.laps=0;flash('Time trial · out lap',1.6);};
+ TT.cur.fill(NaN);TT.lastI=-1;TT.dnfT=0;TT.laps=0;rc.lapInv=false;rc.lapWhy=null;flash('Time trial · flying lap',1.6);setTimeout(()=>{if(window.VO&&TT.on()&&state==='race')VO.say('eng','Flying lap, timing has started. Go.',{pri:2});},700);};
 {const pc0=previewCar;previewCar=function(){TT.prev=true;try{return pc0.apply(this,arguments);}finally{TT.prev=false;}};}
 // never a chequered flag; no Safety Car; a penalty deletes the lap instead of adding time
 const neutralise0=neutralise;neutralise=function(k){if(TT.on())return;return neutralise0.apply(this,arguments);};
@@ -2567,7 +2570,8 @@ finishRace=function(){state='done';const pos=classify().indexOf(player)+1;flash(
  clearInterval(RES.timer);setTimeout(()=>{if(state!=='done')return;renderResults();$('results').hidden=false;
   RES.timer=setInterval(()=>{if(state!=='done'||$('results').hidden){clearInterval(RES.timer);return;}renderResults();if(!RES.running()){clearInterval(RES.timer);RES.finalize();}},500);},2600);};
 const renderResults0=renderResults;
-renderResults=function(){renderResults0();const n=cars.filter(c=>!c.dnf&&c.fin==null&&!c.hidden).length,t=$('rtable');
+renderResults=function(){renderResults0();
+ if(bestLap==null&&player&&player.lap>1){const r=[...document.querySelectorAll('#rtable tr')].find(x=>/Your best lap/.test(x.textContent));if(r&&r.lastElementChild)r.lastElementChild.textContent='– every lap was deleted';}const n=cars.filter(c=>!c.dnf&&c.fin==null&&!c.hidden).length,t=$('rtable');
  if(n&&t)t.insertAdjacentHTML('beforeend',`<tr><td></td><td colspan="3" style="text-align:left;color:var(--mute)">Provisional: ${n} car${n>1?'s':''} still to finish. Time penalties are added to every finishing time.</td></tr>`);
  if(!n)RES.finalize();};
 ['tomenu','menu2','again','restart'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>RES.finalize(),true);});
