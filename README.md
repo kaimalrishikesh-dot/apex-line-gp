@@ -43,6 +43,10 @@ Everything is one self-contained HTML file. It loads three.js (r128) and its exa
 
 The **Leaderboards** tab shows your own best laps on every circuit (dry and wet) and your career stats, kept on your device. Players can create an account (username and password) to save their progress across devices and put their best laps on the world leaderboard. Accounts and the world board use a free [Supabase](https://supabase.com) database; `supabase/setup.sql` creates everything it needs, and the game talks to it only through those functions.
 
+## AI test driver
+
+An AI that drives the player's own car (the same physics, no shortcuts) learned Valle Verde by trial and error: it tests a change to its braking or cornering in one part of the lap, keeps the change only if the whole lap gets quicker without breaking track limits, and repeats, about 40,000 test laps in all. Its record, 0:53.058 (soft tyres, high-downforce wing), is on the Valle Verde leaderboard. **Watch it drive** shows it lapping live; **Race its ghost** puts a see-through car on track that replays its record lap, with a live gap to it.
+
 ## Your own music
 
 Open the **Music** tab and press **Open Spotify**. On a phone (or in the Android app) this opens the Spotify app; on a computer it opens Spotify in a new tab, or the desktop app. Start your music, come back, and race: it keeps playing. The **Game sound** slider turns the engine down so you can hear it. You can also paste a Spotify link to show Spotify's player inside the game.
