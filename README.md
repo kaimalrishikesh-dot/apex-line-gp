@@ -56,6 +56,10 @@ Pick a class on the **Car** tab; the whole grid races in it, and each class has 
 | Stock car | 670 hp | 1550 kg | 290 km/h | Big, heavy V8 saloon, 5 gears |
 | Classic single-seater | 410 hp | 500 kg | 270 km/h | 1960s cigar shape: no wings, skinny tyres, V8 |
 
+**Time trial** (Race tab → Session): just you and the clock. You roll onto the circuit for an out lap, then lap as long as you like. A live delta shows whether you're up (green) or down (red) on your best lap, and every clean lap goes to your leaderboards. Leaving the track deletes the lap rather than adding a penalty, and after a big crash you're put back on track.
+
+In a Grand Prix, time penalties decide the final result: cars still on track when you finish are placed by when they'll cross the line, and the results table keeps updating until everyone is in. Your wins and podiums are counted from that final order.
+
 Open the **3D garage** from the Car tab to walk round every car: drag to turn it, scroll or pinch to zoom, try liveries, then pick one to race.
 
 The class and livery cards in the Car tab are real 3D renders of the game's own car models, shot in a small studio renderer. The menu leans gently toward your pointer, the cards tilt as you hover over them, and on big screens the race HUD is angled like cockpit screens. All of this switches off if your device asks for reduced motion. The circuit itself has real depth too: pit garages with lit bays and glass offices that follow the bend, short 3D grass on the verges that sways in the wind and fades out with distance (High and Ultra graphics), soft contact shadows under every car, shaded ground along the foot of the walls, and a lower sun on clear days for longer, crisper shadows. For true stereo 3D, try the anaglyph or side-by-side modes on the Display tab.

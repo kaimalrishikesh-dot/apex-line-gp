@@ -307,6 +307,15 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
  #map{transform:perspective(800px) rotateY(9deg) rotateX(6deg);transform-origin:left bottom}
  .tl .box,.tr,.dash,#tower>*,.rcm{box-shadow:0 14px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.1)}
  #spd,#gear{text-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.4)}}
+
+/* time trial */
+.cards.mode{grid-template-columns:1fr 1fr}.cards.mode button{text-align:left}
+.field.dim{opacity:.38;pointer-events:none}
+#ttd{position:fixed;top:72px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 18px;min-width:150px;text-align:center}
+#ttd b{font:800 30px/1.05 var(--f,inherit);font-variant-numeric:tabular-nums;letter-spacing:.5px}#ttd b.fast{color:#22d36b}#ttd b.slow{color:#ff5a4f}#ttd b.inv{color:#ff5a4f}
+#ttd small{font-size:12px;color:var(--mute,#aab)}
+body.tt #tower,body.tt .tl .box:first-child{display:none}
+@media (max-width:600px){#ttd{top:84px}#ttd b{font-size:22px}.cards.mode{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -327,7 +336,7 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
     <div class="row"><b id="spd">0</b><span>km/h</span><b id="gear">N</b></div>
     <div class="rpm"><i id="rpmbar"></i></div><div><span id="drs">DRS</span></div><div id="tow" hidden>Slipstream</div><div class="tyr"><div class="tg"><i id="ty0"></i><i id="ty1"></i><i id="ty2"></i><i id="ty3"></i></div><span id="tyinfo"></span></div>
   </div>
-  <div id="lights" class="box" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="ttd" class="box" hidden><b id="ttdv">Out lap</b><small id="ttds"></small></div><div id="lights" class="box" hidden><i></i><i></i><i></i><i></i><i></i></div>
   <div class="ctl"><button id="bPause" class="box" aria-label="Pause"><b>❚❚</b><span> Pause</span></button><button id="bRestart" class="box" aria-label="Restart race"><b>↻</b><span> Restart</span></button><button id="bCam" class="box" aria-label="Change camera"><b>◎</b><span> Camera</span></button><button id="bMusic" class="box" aria-label="Show music player" hidden><b>♫</b><span> Music</span></button></div>
   <canvas id="gm" class="box" width="200" height="200" aria-label="G-force meter"></canvas>
   <div id="flag" class="box" hidden></div><div class="sbsi box" id="sbsL"></div><div class="sbsi box" id="sbsR"></div><div id="rcfeed"></div><div id="tower"></div>
@@ -351,6 +360,7 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
       <button role="tab" data-t="race" aria-selected="true">Race</button><button role="tab" data-t="board" aria-selected="false">Leaderboards</button><button role="tab" data-t="online" aria-selected="false">Online</button><button role="tab" data-t="music" aria-selected="false">Music</button><button role="tab" data-t="car" aria-selected="false">Car</button><button role="tab" data-t="assists" aria-selected="false">Assists</button><button role="tab" data-t="rc" aria-selected="false">Race control</button><button role="tab" data-t="display" aria-selected="false">Display</button><button role="tab" data-t="keys" aria-selected="false">Controls</button>
     </nav>
     <section class="tabp on" data-t="race" role="tabpanel">
+      <div class="field"><span class="lbl">Session <i>time trial is offline only</i></span><div class="cards mode" id="mode"></div></div>
       <div class="field"><span class="lbl">Circuit <i>changing circuit reloads the page</i></span><div class="cards" id="trk"></div></div>
       <div class="field"><span class="lbl">Weather <i>reloads the page</i></span><div class="cards wx" id="wx"></div></div>
       <div class="row2"><div class="field"><span class="lbl">Race length</span><div class="opts seg" id="laps"></div></div>
@@ -1331,9 +1341,9 @@ function trackInfo(c){c.i=nearest(c.i,c.x,c.z);const i=c.i,dx=c.x-PX[i],dz=c.z-P
  if(c.prevS>LEN-80&&s<80){c.lap++;onLine(c);}else if(c.prevS<80&&s>LEN-80)c.lap--;c.prevS=c.s=s;}
 function onLine(c){if((state!=='race'&&state!=='done')||c.dnf)return;
  if(c.lap>=2&&c.lapT!=null&&!(c.isP&&rc.lapInv)){const lt=raceT-c.lapT;if(lt>20&&(rc.fl==null||lt<rc.fl.t)){rc.fl={t:lt,c};if(c.lap>2)rcMsg('FASTEST LAP · CAR '+c.num+' ('+abbr(c)+') · '+fmt(lt),'g');}}c.lapT=raceT;
- if(c.fin==null&&(c.lap>opt.laps||(rc.cheq&&c.lap>=1))){c.fin=raceT;c.finLaps=c.lap-1;if(!rc.cheq){rc.cheq=true;rcMsg('CHEQUERED FLAG','g');}if(c.isP){if(window.LB&&LB.finish)LB.finish(c);finishRace();}}
+ if(c.fin==null&&!(window.TT&&TT.on())&&(c.lap>opt.laps||(rc.cheq&&c.lap>=1))){c.fin=raceT;c.finLaps=c.lap-1;if(!rc.cheq){rc.cheq=true;rcMsg('CHEQUERED FLAG','g');}if(c.isP){if(window.LB&&LB.finish)LB.finish(c);finishRace();}}
  if(c.isP&&c.fin==null){if(c.lap>=2){const lt=raceT-lapStart;lastLap=lt;$('tlast').textContent=fmt(lt)+(rc.lapInv?' ×':'');if(rc.lapInv){if(rc.lapWhy)rcMsg('CAR '+c.num+' (YOU) · LAP '+(c.lap-1)+' TIME DELETED · '+rc.lapWhy,'info');}else{if(window.LB&&LB.lap)LB.lap(lt);if(bestLap==null||lt<bestLap){bestLap=lt;$('tbest').textContent=fmt(lt);$('tbest').classList.add('pb');}}}rc.lapInv=false;rc.lapWhy=null;if(rc.scRestart){rc.scRestart=false;rc.drsLap=c.lap+2;}
-  if(c.lap>=1)lapStart=raceT;if(c.lap===opt.laps&&opt.laps>1)flash('Final lap');else if(c.lap>1)flash('Lap '+c.lap);}}
+  if(c.lap>=1)lapStart=raceT;if(c.lap===opt.laps&&opt.laps>1&&!(window.TT&&TT.on()))flash('Final lap');else if(c.lap>1)flash('Lap '+c.lap);}}
 function stepPlayer(c,dt,inp){c.thr=inp.thr;for(let k=0;k<4;k++)physStep(c,dt/4,inp);c.v=Math.hypot(c.vx,c.vz);gearbox(c,dt);}
 const surfAt=(o,i)=>{const a=Math.abs(o);if(a<HW+.3)return 1;if(a<HW+KERB)return KON[i]?(wx.wet?.75:.9):(wx.wet?.62:.8);const t=(o>0?SFP:SFN)[i];return t===1?(wx.wet?.7:.82):t===2?.38:.5;};
 function physStep(c,dt,inp){
@@ -1662,7 +1672,7 @@ function updHUD(){const p=player;$('spd').textContent=Math.round(Math.abs(p.vl)*
  $('drs').className=p.drs?'on':(inDRS(p.i)&&p.drsOk)?'ok':'';
  $('tyinfo').innerHTML=CMP.n+' '+(100-Math.round((p.wear[0]+p.wear[1]+p.wear[2]+p.wear[3])*25))+'%<br>Bias '+Math.round(opt.bb*100)+'% F';const lit=Math.max(0,Math.min(15,Math.round((p.rpm-8800)/3400*15)));
  [...leds.children].forEach((l,i)=>l.style.background=i<lit?(lit>=14?'#4d8bff':i<5?'#22d36b':i<10?'#ff2d2d':'#c77dff'):'#23272d');
- const st=standings();$('pos').textContent=(st.indexOf(p)+1)+'/'+cars.length;$('lap').textContent=Math.max(1,Math.min(opt.laps,p.lap))+'/'+opt.laps;
+ const st=standings();$('pos').textContent=(st.indexOf(p)+1)+'/'+cars.length;$('lap').textContent=(window.TT&&TT.on())?String(Math.max(1,p.lap)):Math.max(1,Math.min(opt.laps,p.lap))+'/'+opt.laps;
  $('tcur').textContent=fmt(state==='grid'?0:p.fin!=null?p.fin:raceT-lapStart);drawMap();}
 
 /* ---------- camera ---------- */
@@ -1698,7 +1708,7 @@ function updCamera(dt){
  // near clip: tiny only where the camera sits on the car; far cameras need it larger so cars keep depth precision against the road
  {const nr=(m===2||m===3||m===4)?.1:(m===0||m===1)?.4:1.2;if(camera.near!==nr){camera.near=nr;camera.updateProjectionMatrix();}}
  if(Math.abs(camera.fov-fov)>.01){camera.fov+=(fov-camera.fov)*Math.min(1,dt*fovRate);camera.updateProjectionMatrix();updPointScale();}
- if(window.W3D)W3D.tick(dt);
+ if(window.W3D)W3D.tick(dt);if(window.TT)TT.tick(dt);
  if(sky)sky.position.copy(camera.position);
  sun.target.position.set(p.x+fx*20,py,p.z+fz*20);sun.position.copy(sun.target.position).addScaledVector(sunDir,250);}
 function updPointScale(){pMat.uniforms.sc.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));}
@@ -2120,12 +2130,12 @@ const LB=window.LB={};
   if(S&&online()&&ms<=catBest)api('post_lap',{p_token:S.token,p_car:opt.car|0,p_track:t,p_wet:w,p_assists:a,p_lap_ms:ms,p_tyre:opt.tyre,p_livery:opt.liv})
    .then(r=>{if(r){race.world=r.rank;resLine();}}).catch(()=>{});
   save();};
- LB.finish=c=>{if(window.AUTO&&AUTO.on)return;const pos=1+cars.filter(o=>o!==c&&o.fin!=null&&o.fin<c.fin&&!o.dnf).length;
+ LB.finish=(c,P0)=>{if(window.AUTO&&AUTO.on)return;const pos=P0||1+cars.filter(o=>o!==c&&o.fin!=null&&o.fin<c.fin&&!o.dnf).length;
   P.stats.races++;if(pos===1)P.stats.wins++;if(pos<=3)P.stats.podiums++;if(rc.fl&&rc.fl.c===c)P.stats.fl++;race.pos=pos;save();};
  LB.newRace=()=>{Object.assign(race,{best:null,pb:false,world:null,laps:0,pos:null});};
 
  // ---------- cloud save ----------
- const OPTK=['liv','tyre','wing','diff','laps','tc','abs','sc','sa','auto','steer','line','rules','inc','start','vol','bb','trk','wx'];
+ const OPTK=['mode','liv','tyre','wing','diff','laps','tc','abs','sc','sa','auto','steer','line','rules','inc','start','vol','bb','trk','wx'];
  const pack=()=>({v:1,rec:P.rec,stats:P.stats,opt:Object.fromEntries(OPTK.filter(k=>opt[k]!==undefined).map(k=>[k,opt[k]])),music:ls('apexmusic')||null,saved:Date.now()});
  let cloudT=null;function cloudSoon(){if(!S||!online())return;clearTimeout(cloudT);cloudT=setTimeout(()=>api('save_progress',{p_token:S.token,p_progress:pack()}).catch(()=>{}),2500);}
  function merge(cp){// keep the best of both: fastest laps, highest counters
@@ -2470,6 +2480,66 @@ const GARAGE=window.GARAGE={on:false,cls:0,liv:0,yaw:.7,pitch:.16,dist:7.2,drag:
  try{const v=JSON.parse(sessionStorage.getItem('apexTab')||'null');sessionStorage.removeItem('apexTab');
   if(v&&Date.now()-v.at<60000){const b=document.querySelector('.tabs [data-t="'+v.t+'"]');
    if(b){b.click();requestAnimationFrame(()=>{const s=sh();if(s)s.scrollTop=v.y;setTimeout(()=>{const s2=sh();if(s2&&Math.abs(s2.scrollTop-v.y)>4)s2.scrollTop=v.y;},400);});}}}catch(e){}}
+
+/* ---------- Time trial: just you and the clock, as many laps as you like; every clean lap counts for the leaderboards ---------- */
+const TT=window.TT={on:()=>opt.mode===1&&!(window.NET&&NET.on)&&!(window.AUTO&&AUTO.on),cur:new Float32Array(N).fill(NaN),best:null,bestT:null,lastI:-1,dnfT:0,laps:0};
+if(opt.mode==null)opt.mode=0;
+// the menu: pick Grand Prix or Time trial
+opts('mode',[{n:'Grand Prix',v:0,html:'<b>Grand Prix</b><small>Race five rivals with flags, penalties and a chequered flag</small>'},
+ {n:'Time trial',v:1,html:'<b>Time trial</b><small>Just you and the clock. Keep lapping as long as you like: every clean lap counts for the leaderboards</small>'}],'mode');
+{const sync=()=>{const tt=opt.mode===1;['laps','diff'].forEach(id=>{const f=$(id)&&$(id).closest('.field');if(f)f.classList.toggle('dim',tt);});if(window.updSummary)updSummary();const st=$('start');if(st&&st.firstChild&&st.firstChild.nodeType===3)st.firstChild.textContent=tt?'Start driving ':'Start race ';};
+ const us0=window.updSummary;if(us0)window.updSummary=()=>{us0();if(opt.mode===1){const s=$('summary');if(s){[...s.children].forEach(ch=>{const t=ch.textContent;if(/ laps?$/.test(t))ch.textContent='Time trial';else if(/ opponents$/.test(t))ch.remove();});}}};
+ $('mode').addEventListener('click',()=>setTimeout(sync,0));sync();}
+
+// the session: no rivals, a rolling start a few hundred metres before the line, no chequered flag
+const setupRace0=setupRace;
+setupRace=function(){RES.finalize();setupRace0.apply(this,arguments);const on=TT.on()&&!TT.prev;document.body.classList.toggle('tt',on);$('ttd').hidden=!on;if(!on)return;
+ for(const c of cars)if(c!==player&&c.m&&c.m.g)scene.remove(c.m.g);cars=[player];
+ const c=player,i0=wrap(N-Math.round(320/DS)),a=HA[i0],sp=Math.max(25,VT[i0]*.82);
+ Object.assign(c,{x:LX[i0],z:LZ[i0],h:a,r:0,steer:0,off:LINE[i0],offT:LINE[i0],i:i0,s:i0*DS,prevS:i0*DS,lap:0,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,v:sp,vl:sp});
+ let g=1;while(g<NG&&12500*sp/TOP[g]>11200)g++;c.gear=g;c.rpm=12500*sp/TOP[g];c.T.fill(CMP.tc);
+ state='race';raceT=0;lapStart=0;lightsT=lightsOutAt=0;$('lights').hidden=true;rc.startPos=null;
+ TT.cur.fill(NaN);TT.lastI=-1;TT.dnfT=0;TT.laps=0;flash('Time trial · out lap',1.6);};
+{const pc0=previewCar;previewCar=function(){TT.prev=true;try{return pc0.apply(this,arguments);}finally{TT.prev=false;}};}
+// never a chequered flag; no Safety Car; a penalty deletes the lap instead of adding time
+const neutralise0=neutralise;neutralise=function(k){if(TT.on())return;return neutralise0.apply(this,arguments);};
+const penalize0=penalize;penalize=function(c,sec,why){if(TT.on()&&c.isP){if(!rc.lapInv)flash('Lap deleted',1.2);rc.lapInv=true;rc.lapWhy=rc.lapWhy||why;return;}return penalize0.apply(this,arguments);};
+const onLine0=onLine;
+onLine=function(c){const tt=TT.on()&&c.isP,inv=rc.lapInv,t=raceT-lapStart,L=c.lap;onLine0.apply(this,arguments);
+ if(!tt)return;if(L>=2){TT.laps++;if(!inv&&t>20&&(TT.bestT==null||t<TT.bestT)){TT.bestT=t;TT.best=TT.cur.slice();}}TT.cur.fill(NaN);TT.lastI=-1;};
+// live delta to your best lap, and back on track after a big crash
+TT.tick=dt=>{if(!TT.on()||!player||(state!=='race'&&state!=='done'))return;const p=player,el=$('ttdv'),sub=$('ttds');
+ if(p.dnf){TT.dnfT+=dt;if(TT.dnfT>1.6){const i=p.i,a=HA[i],o=Math.max(-HW+1,Math.min(HW-1,LINE[i]));
+   Object.assign(p,{x:PX[i]+SX(i)*o,z:PZ[i]+SZ(i)*o,h:a,r:0,vx:0,vz:0,v:0,vl:0,steer:0,off:o,dnf:false,parked:false,dmgF:0,inc:null,offLim:null,spin:0,spinH:0,gear:1});
+   rc.lapInv=true;rc.lapWhy='Recovered to the track';TT.dnfT=0;flash('Back on track',1.2);}return;}
+ const tl=raceT-lapStart,i=p.i;
+ if(p.lap>=1){if(TT.lastI<0||(i-TT.lastI+N)%N>N/2){TT.cur[i]=tl;}else{for(let k=TT.lastI;k!==i;k=(k+1)%N)if(isNaN(TT.cur[k]))TT.cur[k]=tl;TT.cur[i]=tl;}TT.lastI=i;}
+ if(p.lap<1){el.textContent='Out lap';el.className='';sub.textContent=TT.bestT!=null?'Best '+fmt(TT.bestT):'Cross the line to start timing';return;}
+ sub.textContent=(rc.lapInv?'Lap deleted · '+(rc.lapWhy||'track limits'):'Lap '+p.lap)+(TT.bestT!=null?' · Best '+fmt(TT.bestT):'');
+ if(rc.lapInv){el.textContent='✕';el.className='inv';return;}
+ if(!TT.best||isNaN(TT.best[i])){el.textContent=fmt(tl);el.className='';return;}
+ const d=tl-TT.best[i];el.textContent=(d<0?'−':'+')+Math.abs(d).toFixed(2);el.className=d<0?'fast':'slow';};
+
+/* ---------- penalties decide the final result ---------- */
+// cars still on track after the chequered flag are placed by when they will cross the line, plus their penalties
+classify=function(){const live=cars.filter(c=>!c.dnf),out=cars.filter(c=>c.dnf);
+ const est=c=>{if(c.fin!=null)return {l:c.finLaps,t:c.fin+(c.pen||0)};if(!rc.cheq)return null;const rem=(LEN-((c.s%LEN)+LEN)%LEN),v=Math.max(15,Math.abs(c.vl||c.v||0));return {l:c.lap,t:raceT+rem/v+(c.pen||0)};};
+ if(!rc.cheq)live.sort((a,b)=>prog(b)-prog(a));else live.sort((a,b)=>{const A=est(a),B=est(b);return (B.l-A.l)||(A.t-B.t);});
+ out.sort((a,b)=>(b.lap*LEN+b.s)-(a.lap*LEN+a.s));return [...live,...out];};
+const RES={pend:null,timer:null,
+ running:()=>cars.some(c=>!c.dnf&&c.fin==null&&!c.hidden),
+ finalize(){if(!RES.pend)return;const c=RES.pend;RES.pend=null;try{LB.finish0(c,classify().indexOf(c)+1);}catch(e){}}};
+if(window.LB&&LB.finish){LB.finish0=LB.finish;LB.finish=c=>{RES.pend=c;};}
+finishRace=function(){state='done';const pos=classify().indexOf(player)+1;flash(pos===1?'Victory':'P'+pos,2.5);
+ clearInterval(RES.timer);setTimeout(()=>{if(state!=='done')return;renderResults();$('results').hidden=false;
+  RES.timer=setInterval(()=>{if(state!=='done'||$('results').hidden){clearInterval(RES.timer);return;}renderResults();if(!RES.running()){clearInterval(RES.timer);RES.finalize();}},500);},2600);};
+const renderResults0=renderResults;
+renderResults=function(){renderResults0();const n=cars.filter(c=>!c.dnf&&c.fin==null&&!c.hidden).length,t=$('rtable');
+ if(n&&t)t.insertAdjacentHTML('beforeend',`<tr><td></td><td colspan="3" style="text-align:left;color:var(--mute)">Provisional: ${n} car${n>1?'s':''} still to finish. Time penalties are added to every finishing time.</td></tr>`);
+ if(!n)RES.finalize();};
+['tomenu','menu2','again','restart'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>RES.finalize(),true);});
+addEventListener('pagehide',()=>RES.finalize());
+{const rcMsg0=rcMsg;rcMsg=function(t){if(TT.on()&&/^REACTION TIME|LIGHTS OUT/.test(String(t)))return;return rcMsg0.apply(this,arguments);};}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();
