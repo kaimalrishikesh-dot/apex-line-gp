@@ -56,6 +56,8 @@ Pick a class on the **Car** tab; the whole grid races in it, and each class has 
 | Stock car | 670 hp | 1550 kg | 290 km/h | Big, heavy V8 saloon, 5 gears |
 | Classic single-seater | 410 hp | 500 kg | 270 km/h | 1960s cigar shape: no wings, skinny tyres, V8 |
 
+**Live commentary and race-engineer radio** (Race control tab): two TV commentators call your race and your engineer talks you through it. Nothing is pre-scripted: every line is put together the moment something happens, from the live race (who passed whom and at which corner, closing speeds, real gaps and whether they're growing or shrinking, lap times, penalties and what they mean for the result, Safety Cars, spins, tyre temperatures and wear, damage). In time trial the engineer reports each lap against your best. It's spoken by your device's own installed voices (online voices are never used), so it works offline and uses no data. Each can be set to voice and captions, captions only, or off.
+
 **Time trial** (Race tab → Session): just you and the clock. You roll onto the circuit for an out lap, then lap as long as you like. A live delta shows whether you're up (green) or down (red) on your best lap, and every clean lap goes to your leaderboards. Leaving the track deletes the lap rather than adding a penalty, and after a big crash you're put back on track.
 
 In a Grand Prix, time penalties decide the final result: cars still on track when you finish are placed by when they'll cross the line, and the results table keeps updating until everyone is in. Your wins and podiums are counted from that final order.

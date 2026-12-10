@@ -316,6 +316,15 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 #ttd small{font-size:12px;color:var(--mute,#aab)}
 body.tt #tower,body.tt .tl .box:first-child{display:none}
 @media (max-width:600px){#ttd{top:84px}#ttd b{font-size:22px}.cards.mode{grid-template-columns:1fr}}
+
+/* live commentary and radio captions */
+#vo{position:fixed;left:50%;bottom:calc(186px + 3vh);transform:translateX(-50%);max-width:min(620px,92vw);display:flex;flex-direction:column;gap:3px;padding:9px 15px 10px;border-radius:12px;background:rgba(10,12,16,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-left:4px solid #ffd23f;box-shadow:0 10px 26px rgba(0,0,0,.35);z-index:6;pointer-events:none;animation:voin .22s ease-out}
+#vo.eng{border-left-color:#22d36b}
+#voWho{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#ffd23f}#vo.eng #voWho{color:#22d36b}
+#voTxt{font-size:15px;line-height:1.35;color:#fff}
+#vo[hidden],#ttd[hidden]{display:none!important}
+@keyframes voin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (max-width:600px){#vo{bottom:auto;top:150px}#voTxt{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -336,7 +345,7 @@ body.tt #tower,body.tt .tl .box:first-child{display:none}
     <div class="row"><b id="spd">0</b><span>km/h</span><b id="gear">N</b></div>
     <div class="rpm"><i id="rpmbar"></i></div><div><span id="drs">DRS</span></div><div id="tow" hidden>Slipstream</div><div class="tyr"><div class="tg"><i id="ty0"></i><i id="ty1"></i><i id="ty2"></i><i id="ty3"></i></div><span id="tyinfo"></span></div>
   </div>
-  <div id="ttd" class="box" hidden><b id="ttdv">Out lap</b><small id="ttds"></small></div><div id="lights" class="box" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="vo" hidden><span id="voWho"></span><span id="voTxt"></span></div><div id="ttd" class="box" hidden><b id="ttdv">Out lap</b><small id="ttds"></small></div><div id="lights" class="box" hidden><i></i><i></i><i></i><i></i><i></i></div>
   <div class="ctl"><button id="bPause" class="box" aria-label="Pause"><b>❚❚</b><span> Pause</span></button><button id="bRestart" class="box" aria-label="Restart race"><b>↻</b><span> Restart</span></button><button id="bCam" class="box" aria-label="Change camera"><b>◎</b><span> Camera</span></button><button id="bMusic" class="box" aria-label="Show music player" hidden><b>♫</b><span> Music</span></button></div>
   <canvas id="gm" class="box" width="200" height="200" aria-label="G-force meter"></canvas>
   <div id="flag" class="box" hidden></div><div class="sbsi box" id="sbsL"></div><div class="sbsi box" id="sbsR"></div><div id="rcfeed"></div><div id="tower"></div>
@@ -425,6 +434,8 @@ body.tt #tower,body.tt .tl .box:first-child{display:none}
     <section class="tabp" data-t="rc" role="tabpanel">
       <div class="field"><span class="lbl">Flags, Safety Car and penalties</span><div class="opts seg" id="rules"></div></div>
       <div class="field"><span class="lbl">Incidents</span><div class="opts seg" id="incs"></div></div>
+      <div class="field"><span class="lbl">Commentary <i>two TV commentators call what actually happens in your race</i></span><div class="opts seg" id="com"></div></div>
+      <div class="field"><span class="lbl">Race engineer radio <i>live gaps, tyres, penalties and warnings from your pit wall</i></span><div class="opts seg" id="eng"></div><p class="note" style="margin:6px 0 0;opacity:.7;font-size:12.5px">Spoken by your device's own built-in voices: it works offline and uses no data. Where a device has no voices, you get captions.</p></div>
       <div class="field"><span class="lbl">Race start <i>manual: stay off the throttle until the lights go out</i></span><div class="opts seg" id="starts"></div></div>
     </section>
     <section class="tabp" data-t="display" role="tabpanel">
@@ -1708,7 +1719,7 @@ function updCamera(dt){
  // near clip: tiny only where the camera sits on the car; far cameras need it larger so cars keep depth precision against the road
  {const nr=(m===2||m===3||m===4)?.1:(m===0||m===1)?.4:1.2;if(camera.near!==nr){camera.near=nr;camera.updateProjectionMatrix();}}
  if(Math.abs(camera.fov-fov)>.01){camera.fov+=(fov-camera.fov)*Math.min(1,dt*fovRate);camera.updateProjectionMatrix();updPointScale();}
- if(window.W3D)W3D.tick(dt);if(window.TT)TT.tick(dt);
+ if(window.W3D)W3D.tick(dt);if(window.TT)TT.tick(dt);if(window.VO)VO.tick(dt);
  if(sky)sky.position.copy(camera.position);
  sun.target.position.set(p.x+fx*20,py,p.z+fz*20);sun.position.copy(sun.target.position).addScaledVector(sunDir,250);}
 function updPointScale(){pMat.uniforms.sc.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));}
@@ -2135,7 +2146,7 @@ const LB=window.LB={};
  LB.newRace=()=>{Object.assign(race,{best:null,pb:false,world:null,laps:0,pos:null});};
 
  // ---------- cloud save ----------
- const OPTK=['mode','liv','tyre','wing','diff','laps','tc','abs','sc','sa','auto','steer','line','rules','inc','start','vol','bb','trk','wx'];
+ const OPTK=['com','eng','mode','liv','tyre','wing','diff','laps','tc','abs','sc','sa','auto','steer','line','rules','inc','start','vol','bb','trk','wx'];
  const pack=()=>({v:1,rec:P.rec,stats:P.stats,opt:Object.fromEntries(OPTK.filter(k=>opt[k]!==undefined).map(k=>[k,opt[k]])),music:ls('apexmusic')||null,saved:Date.now()});
  let cloudT=null;function cloudSoon(){if(!S||!online())return;clearTimeout(cloudT);cloudT=setTimeout(()=>api('save_progress',{p_token:S.token,p_progress:pack()}).catch(()=>{}),2500);}
  function merge(cp){// keep the best of both: fastest laps, highest counters
@@ -2540,6 +2551,168 @@ renderResults=function(){renderResults0();const n=cars.filter(c=>!c.dnf&&c.fin==
 ['tomenu','menu2','again','restart'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>RES.finalize(),true);});
 addEventListener('pagehide',()=>RES.finalize());
 {const rcMsg0=rcMsg;rcMsg=function(t){if(TT.on()&&/^REACTION TIME|LIGHTS OUT/.test(String(t)))return;return rcMsg0.apply(this,arguments);};}
+
+/* ---------- Live commentary and race-engineer radio ----------
+   Nothing is pre-written as a script: every line is put together at the moment something happens on track,
+   from the live race (who, where, positions, gaps and how they change, lap times, penalties, tyres, damage).
+   It is spoken by the voices installed on the device itself (online voices are never used), so it runs
+   entirely inside the game: no internet and no usage of any kind. */
+const VO=window.VO={q:[],cur:null,cool:{},last:{},v:{},pend:{},prevPos:new Map(),battle:{},lapGap:{},tk:0,bt:0,st:null,grid:null,startDone:false,lastInc:null};
+if(opt.com==null)opt.com=1;if(opt.eng==null)opt.eng=1;
+opts('com',[{n:'Voice + captions',v:1},{n:'Captions only',v:2},{n:'Off',v:0}],'com');
+opts('eng',[{n:'Voice + captions',v:1},{n:'Captions only',v:2},{n:'Off',v:0}],'eng');
+const SS=window.speechSynthesis||null;
+// ---- voices: only ones installed on the device (localService), so nothing is sent anywhere ----
+VO.pickVoices=()=>{if(!SS)return;let all=[];try{all=SS.getVoices()||[];}catch(e){}
+ const L=all.filter(v=>/^en([-_]|$)/i.test(v.lang)&&v.localService!==false);if(!L.length){VO.v={};return;}
+ const gb=L.filter(v=>/GB|UK/i.test(v.lang+v.name)),oth=L.filter(v=>!gb.includes(v));
+ const c1=gb[0]||L[0],c2=gb.find(v=>v!==c1)||oth.find(v=>v!==c1)||c1,eng=oth.find(v=>v!==c1&&v!==c2)||L.find(v=>v!==c1&&v!==c2)||c2;
+ VO.v={c1,c2,eng};};
+if(SS){VO.pickVoices();try{SS.addEventListener('voiceschanged',VO.pickVoices);}catch(e){SS.onvoiceschanged=VO.pickVoices;}}
+const VOICE={c1:{rate:1.1,pitch:1,label:'Commentary'},c2:{rate:1.02,pitch:.86,label:'Commentary'},eng:{rate:1.04,pitch:1.04,label:'Radio · Race engineer'}};
+
+// ---- words ----
+const pick=(k,a)=>{let i=(Math.random()*a.length)|0;if(a.length>1&&VO.last[k]===i)i=(i+1)%a.length;VO.last[k]=i;return a[i];};
+const Cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+VO.me=()=>{let u=null;try{u=(JSON.parse(localStorage.getItem('apexsess')||'null')||{}).username;}catch(e){}return u||('the '+(LIVERIES[opt.liv]||LIVERIES[0]).n+' car');};
+const nm=c=>!c?'':c.isP?VO.me():String(c.name).split(' ').pop();
+const gapw=t=>t<.1?'less than a tenth':t<.95?Math.round(t*10)+(Math.round(t*10)>1?' tenths':' tenth'):t<10?t.toFixed(1)+' seconds':Math.round(t)+' seconds';
+const atT=i=>{const t=turnAt(i);return t==='the straight'?'on the straight':'into '+t;};
+const spoken=s=>s.replace(/(\d+):(\d{2})\.(\d)\d*/g,(m,a,b,c)=>a+' '+(b[0]==='0'?'oh '+b[1]:b)+' point '+c).replace(/\bP(\d+)/g,'P $1').replace(/km\/h/g,'kilometres an hour').replace(/(\d+)\.(\d) seconds/g,'$1 point $2 seconds');
+const byNum=n=>cars.find(c=>String(c.num)===String(n));
+// time gap from car b back to the car ahead of it, a
+const tgap=(a,b)=>{if(!a||!b)return null;const d=prog(a)-prog(b);if(d<0||d>LEN*.9)return null;return d/Math.max(18,Math.abs(b.vl||b.v||0));};
+const order=()=>standings().filter(c=>!c.hidden);
+
+// ---- the queue: one voice at a time, urgent things first, stale things dropped ----
+VO.allowed=who=>{const o=who==='eng'?opt.eng:opt.com;return !!o&&!(window.AUTO&&AUTO.on)&&!paused&&state!=='menu'&&!document.hidden;};
+VO.say=(who,cap,o={})=>{if(!VO.allowed(who))return false;const now=performance.now();
+ if(o.key){if(VO.cool[o.key]&&now<VO.cool[o.key])return false;VO.cool[o.key]=now+(o.cd??20)*1000;}
+ const pri=o.pri||1;VO.q.push({who,cap,say:spoken(o.say||cap),pri,exp:now+(o.ttl||(pri>=3?9000:pri>=2?6000:4000)),next:o.next});
+ if(VO.q.length>5){VO.q.sort((a,b)=>b.pri-a.pri);VO.q.length=5;}VO.pump();return true;};
+const duck=on=>{const a=window.__au;if(!a||!a.master)return;const base=.75*((opt.vol??80)/100);try{a.master.gain.setTargetAtTime(on?base*.55:base,a.ctx.currentTime,.12);}catch(e){}};
+const radioClick=()=>{const a=window.__au;if(!a)return;try{const x=a.ctx,n=Math.floor(x.sampleRate*.11),b=x.createBuffer(1,n,x.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1900;f.Q.value=.8;g.gain.value=.12*((opt.vol??80)/100);s.connect(f).connect(g).connect(x.destination);s.start();}catch(e){}};
+VO.pump=()=>{if(VO.cur)return;const now=performance.now();VO.q=VO.q.filter(i=>i.exp>now&&VO.allowed(i.who));if(!VO.q.length)return;
+ let k=0;VO.q.forEach((x,j)=>{if(x.pri>VO.q[k].pri)k=j;});const it=VO.q.splice(k,1)[0];VO.cur=it;
+ const el=$('vo');el.className=it.who==='eng'?'eng':'com';$('voWho').textContent=VOICE[it.who].label;$('voTxt').textContent=it.cap;el.hidden=false;
+ const mode=it.who==='eng'?opt.eng:opt.com,est=1200+it.say.split(/\s+/).length*370;let ended=false;
+ const done=()=>{if(ended)return;ended=true;clearTimeout(VO.to);if(it.who==='eng')radioClick();duck(false);
+  setTimeout(()=>{if(VO.cur===it){VO.cur=null;if(!VO.q.length)$('vo').hidden=true;}const n=it.next&&it.next();if(n)VO.say(n[0],n[1],n[2]||{});VO.pump();},it.who==='eng'?380:260);};
+ VO.done=done;
+ const voice=VO.v[it.who];
+ if(mode===1&&SS&&voice){if(it.who==='eng')radioClick();duck(true);
+  try{const u=new SpeechSynthesisUtterance(it.say);u.voice=voice;u.lang=voice.lang;u.rate=VOICE[it.who].rate;u.pitch=VOICE[it.who].pitch;u.volume=Math.min(1,Math.max(.2,(opt.vol??80)/90));
+   u.onend=done;u.onerror=done;setTimeout(()=>SS.speak(u),it.who==='eng'?120:0);VO.to=setTimeout(done,est*2.6+1500);}catch(e){VO.to=setTimeout(done,est);}}
+ else VO.to=setTimeout(done,est+600);};
+VO.stop=()=>{VO.q=[];if(SS)try{SS.cancel();}catch(e){}if(VO.cur){const c=VO.cur;VO.cur=null;clearTimeout(VO.to);duck(false);}const el=$('vo');if(el)el.hidden=true;};
+
+// ---- what race control reports, in the commentators' and the engineer's own words ----
+const tw=s=>s.replace(/\bturn (\d+)/g,'Turn $1');
+VO.rc=t=>{if(!player)return;const tt=window.TT&&TT.on(),me=VO.me();let m;
+ if(tt&&/^(REACTION TIME|FASTEST LAP|DRS )/.test(t))return;
+ if(m=t.match(/^FASTEST LAP · CAR (\S+) \((\w+)\) · (.+)$/)){const c=byNum(m[1]),lt=rc.fl&&rc.fl.t;if(!c||lt==null)return;
+  if(c.isP)VO.say('eng',pick('flP',[`Fastest lap of the race, ${fmt(lt)}. Great stuff.`,`That's purple, fastest lap: ${fmt(lt)}.`]),{pri:2,key:'flP',cd:20});
+  else VO.say('c1',pick('fl',[`${Cap(nm(c))} goes fastest of anyone, a ${fmt(lt)}.`,`Fastest lap now belongs to ${nm(c)}: ${fmt(lt)}.`]),{pri:1,key:'fl',cd:25});return;}
+ if(t==='SAFETY CAR DEPLOYED'||t==='VIRTUAL SAFETY CAR DEPLOYED'){const v=t[0]==='V',li=VO.lastInc&&performance.now()-VO.lastInc.at<25000?VO.lastInc:null;
+  VO.say('c1',(v?'Virtual Safety Car! ':'Safety Car! ')+(li?`That's for ${nm(li.c)}, stopped ${li.where}.`:'The race is neutralised.'),{pri:3,next:()=>{const o=order(),p=o.indexOf(player);return p>0?['c2',`That could be good news for ${me}: the gap to ${nm(o[0])} ${v?'is frozen':'will be wiped out'}.`,{pri:1}]:null;}});
+  VO.say('eng',v?'Virtual Safety Car, Virtual Safety Car. Slow down and stay above the delta.':'Safety Car, Safety Car. Slow down, no overtaking. Keep the tyres warm.',{pri:4});return;}
+ if(t==='VSC ENDING'){VO.say('eng','VSC ending, VSC ending. Get ready to go.',{pri:4});return;}
+ if(t==='SAFETY CAR IN THIS LAP'){const o=order(),p=o.indexOf(player),a=o[p-1],b=o[p+1];VO.say('eng',`Safety Car in this lap. You're P${p+1}`+(b?`, ${nm(b)} behind you`:'')+'. Be ready for the restart.',{pri:4});return;}
+ if(t==='TRACK CLEAR · GREEN FLAG'){VO.say('c1',pick('gf',['Green flag, and we are racing again!','Track is clear, green flag!']),{pri:2});return;}
+ if(t.startsWith('RESTART')){VO.say('c1',`And they're released! ${Cap(nm(order()[0]))} leads the field away.`,{pri:3});return;}
+ if(t.startsWith('RED FLAG')){VO.say('c1','Red flag! The session is suspended.',{pri:4});VO.say('eng','Red flag, red flag. Slow down and come back to the grid.',{pri:4});return;}
+ if(m=t.match(/^CAR (\S+) \((\w+)\) · (\d+) SECOND TIME PENALTY · (.+)$/)){const c=byNum(m[1]),sec=+m[3],why=m[4].toLowerCase();if(!c)return;
+  if(c.isP){const o=order(),p=o.indexOf(player),b=o[p+1],g=b?tgap(player,b):null,tot=player.pen||sec;
+   VO.say('eng',`We have a ${sec} second time penalty for ${why}. It's added at the finish`+(b&&g!=null?(g>tot?`; you're ${gapw(g)} clear of ${nm(b)}, so keep pushing to cover it.`:`. ${Cap(nm(b))} is only ${gapw(g)} behind, so we need to pull out ${gapw(tot-g+.05)}.`):'.'),{pri:3});}
+  VO.say('c1',`${Cap(nm(c))} picks up a ${sec} second penalty for ${why}.`,{pri:2,next:()=>['c2',pick('pen',['That comes off at the flag, so it can still change the result.','Those seconds are added to the race time at the end, it could cost places.']),{pri:1}]});return;}
+ if(m=t.match(/^CAR (\S+) \((\w+)\) · (SPUN|OFF TRACK|CRASHED) (AT .+?|ON THE STRAIGHT)( · .*)?$/)){const c=byNum(m[1]);if(!c)return;const where=tw(m[4].toLowerCase());VO.lastInc={c,where,at:performance.now()};
+  const line=m[3]==='SPUN'?pick('sp',[`${Cap(nm(c))} has spun ${where}!`,`Oh, ${nm(c)} is round ${where}!`]):m[3]==='CRASHED'?pick('cr',[`Big moment! ${Cap(nm(c))} has crashed ${where}.`,`${Cap(nm(c))} is in the barriers ${where}!`]):`${Cap(nm(c))} runs wide and off the track ${where}.`;
+  VO.say('c1',line,{pri:c.isP?3:2,key:'inc'+c.num,cd:12});
+  if(c.isP&&!tt)VO.say('eng',m[3]==='CRASHED'?'Are you okay? Check the car, take it easy for a moment.':pick('spP',["Okay, get it going again. Careful rejoining, cars coming.","Rejoin safely, watch the traffic."]),{pri:3,key:'incP',cd:8});return;}
+ if(m=t.match(/^CAR (\S+) \((\w+)\) · RETIRED$/)){const c=byNum(m[1]);if(c&&!c.isP)VO.say('c1',pick('ret',[`And that's the end of ${nm(c)}'s race.`,`${Cap(nm(c))} is out. They've retired.`]),{pri:2});return;}
+ if(/FRONT WING DAMAGE/.test(t)){VO.say('eng','We can see front wing damage. Expect less front grip, so brake a little earlier.',{pri:3,key:'fw',cd:60});return;}
+ if(/HEAVY IMPACT/.test(t)){if(!tt){VO.say('eng','Are you okay? That was a big one. Our race is over, sorry.',{pri:4});VO.say('c1',`Huge crash for ${me}, and that is the end of their race.`,{pri:3});}return;}
+ if(/BLACK AND WHITE FLAG/.test(t)){VO.say('eng','Black and white flag. One more track limits and it is a penalty.',{pri:3});return;}
+ if(m=t.match(/TRACK LIMITS (.+) · WARNING (\d+)/)){if(tt)VO.say('eng',`Track limits ${tw(m[1].toLowerCase())}. That lap won't count.`,{pri:2,key:'tlTT'+player.lap,cd:120});
+  else VO.say('eng',`Track limits ${tw(m[1].toLowerCase())}, that's warning ${m[2]}.`,{pri:2,key:'tlw',cd:6});return;}
+ if(/BLUE FLAG/.test(t)){VO.say('eng','Blue flags. The leaders are coming through, let them by.',{pri:3,key:'blue',cd:25});return;}
+ if(t==='DRS ENABLED'){if(!tt)VO.say('eng','DRS is enabled.',{pri:1,key:'drs',cd:9999});return;}
+ if(m=t.match(/^REACTION TIME ([\d.]+)/)){const r=+m[1];setTimeout(()=>VO.say('eng',r<.22?`Mega reaction, ${r.toFixed(2)}.`:r>.45?`Slow reaction off the line, ${r.toFixed(2)}. Let's get it back.`:`Good launch, reaction ${r.toFixed(2)}.`,{pri:2,say:r<.22?'Mega reaction.':r>.45?"Slow reaction off the line. Let's get it back.":'Good launch.'}),1600);return;}
+ if(t==='CHEQUERED FLAG'){const w=cars.filter(c=>c.fin!=null).sort((a,b)=>a.fin-b.fin)[0];if(!w)return;
+  VO.say('c1',w.isP?`${Cap(me)} takes the chequered flag first!`:`${Cap(nm(w))} takes the chequered flag!`,{pri:4,next:()=>w.pen>0?['c2',`But there's a ${w.pen} second penalty still to come off, so that result isn't settled yet.`,{pri:2}]:null});return;}};
+const rcMsg2=rcMsg;rcMsg=function(t){const r=rcMsg2.apply(this,arguments);try{if(state!=='menu')VO.rc(String(t));}catch(e){}return r;};
+
+// ---- lap by lap: the engineer's read of the race, and the time trial clock ----
+const onLine2=onLine;
+onLine=function(c){const tt=window.TT&&TT.on(),old=tt?TT.bestT:null,inv=rc.lapInv,why=rc.lapWhy,lt=raceT-lapStart,L=c.lap;onLine2.apply(this,arguments);
+ VO.lineQ=(VO.lineQ||[]).filter(x=>x.c!==c);VO.lineQ.push({c,tt,old,inv,why,lt,L,at:raceT});};
+VO.line=({c,tt,old,inv,why,lt,L})=>{
+ try{if(!c.isP){if(!tt&&c===order()[0]&&L>=2&&c.fin==null&&state==='race'){const o=order(),g=tgap(o[0],o[1]);
+    if(o[1]&&g!=null)VO.say('c1',`Lap ${Math.min(L,opt.laps)} of ${opt.laps}. ${Cap(nm(o[0]))} leads ${nm(o[1])} by ${gapw(g)}.`,{pri:1,key:'sum',cd:55,next:()=>{const p=o.indexOf(player);return p>1&&!player.dnf?['c2',`${Cap(VO.me())} is running P${p+1}.`,{pri:1}]:null;}});}return;}
+  if(tt){if(L===1){VO.say('eng','Timing has started. Go.',{pri:2});return;}if(L<2)return;
+   if(inv){VO.say('eng',`That one's deleted, ${String(why||'track limits').toLowerCase()}.`,{pri:2});return;}
+   if(old==null)VO.say('eng',`First lap in, ${fmt(lt)}. Now let's go faster.`,{pri:2});
+   else if(lt<old)VO.say('eng',pick('pb',[`Personal best! ${fmt(lt)}, ${gapw(old-lt)} quicker.`,`New best lap, ${fmt(lt)}. That's ${gapw(old-lt)} found.`]),{pri:3});
+   else VO.say('eng',`${fmt(lt)}, ${gapw(lt-old)} off your best.`+(lt-old<.25?' So close.':''),{pri:2});return;}
+  if(L<2||c.dnf)return;
+  if(c.fin!=null){const pos=classify().indexOf(c)+1,xp=cars.filter(o=>o.fin!=null).length;
+   VO.say('eng',`That's the flag. P${pos}.`+(xp!==pos?` The penalties put us there, we crossed the line P${xp}.`:'')+(pos===1?' We won the race! Brilliant drive.':pos<=3?' Podium! Great job.':' Good effort, thanks for that.'),{pri:4,ttl:12000});
+   return;}
+  const o=order(),p=o.indexOf(c),a=o[p-1],b=o[p+1],ga=tgap(a,c),gb=tgap(c,b),prev=VO.lapGap,parts=[];
+  if(L===opt.laps&&opt.laps>1)parts.push('Final lap, final lap.');
+  parts.push(inv?'Lap deleted.':`${fmt(lt)}${bestLap!=null&&Math.abs(lt-bestLap)<.0005?', your best':''}.`);
+  if(a&&ga!=null){let s=`${Cap(nm(a))} is ${gapw(ga)} ahead`;if(prev.a===a&&prev.ga!=null){const d=prev.ga-ga;if(d>.12)s+=`, you're taking ${gapw(d)} a lap`;else if(d<-.12)s+=`, he's pulling away, ${gapw(-d)} a lap`;}parts.push(s+'.');}
+  else if(p===0)parts.push('You are leading.');
+  if(b&&gb!=null&&(gb<2.5||!a)){let s=`${Cap(nm(b))} ${gapw(gb)} behind`;if(prev.b===b&&prev.gb!=null){const d=prev.gb-gb;if(d>.12)s+=` and closing`;else if(d<-.12)s+=`, you're pulling clear`;}parts.push(s+'.');}
+  const T=c.T,tf=(T[0]+T[1])/2,tr=(T[2]+T[3])/2,life=100-Math.round((c.wear[0]+c.wear[1]+c.wear[2]+c.wear[3])*25);
+  if(Math.max(tf,tr)>CMP.tc+16)parts.push(`${tr>tf?'Rears':'Fronts'} are running hot, look after them.`);else if(Math.min(tf,tr)<CMP.tc-15&&L<=3)parts.push('Tyres still cold, keep working them.');
+  if(life<45&&!VO.cool.wear){VO.cool.wear=1;parts.push(`Tyres at ${life} percent, they're starting to go off.`);}
+  if(c.pen>0&&L>=opt.laps-1&&b&&gb!=null)parts.push(gb>c.pen?`You're covering the ${c.pen} second penalty to ${nm(b)}.`:`Remember the ${c.pen} second penalty, it drops us behind ${nm(b)} right now.`);
+  if(wx.wet&&!CMP.inter&&L<=2)parts.push('Track is wet and we are on slicks, careful.');
+  VO.lapGap={a,ga,b,gb};VO.say('eng',parts.join(' '),{pri:2,ttl:9000});}catch(e){}};
+
+// ---- start, overtakes and battles, watched as they happen ----
+VO.tick=dt=>{if(VO.lineQ&&VO.lineQ.length){const now=VO.lineQ.filter(x=>raceT-x.at>.35);VO.lineQ=VO.lineQ.filter(x=>raceT-x.at<=.35);if(state!=='menu')now.forEach(x=>{try{VO.line(x);}catch(e){}});}
+ if(state==='menu'||!player){if(VO.cur||VO.q.length)VO.stop();VO.st=state;return;}
+ if(paused){if(VO.cur||VO.q.length)VO.stop();return;}
+ const tt=window.TT&&TT.on();
+ if(VO.st==='grid'&&state==='race'&&!tt){VO.grid=new Map(order().map((c,k)=>[c,k+1]));VO.startDone=false;
+  VO.say('c1',pick('lo',['Lights out and away we go!',"It's lights out, and we're racing!"]),{pri:4});}
+ if(state==='grid'&&VO.st!=='grid')VO.grid=null;VO.st=state;
+ if(state!=='race'||tt||cars.length<2)return;
+ if(!VO.startDone&&VO.grid&&raceT>9){VO.startDone=true;const o=order(),p=o.indexOf(player)+1,g0=VO.grid.get(player)||p,d=g0-p;
+  VO.say('c1',`${Cap(nm(o[0]))} leads the field ${atT(o[0].i).replace(/^into /,'through ')}.`,{pri:2,next:()=>d?['c2',d>0?`Great start from ${VO.me()}, up ${d} place${d>1?'s':''} to P${p}.`:`${Cap(VO.me())} has lost ${-d} place${d<-1?'s':''}, down to P${p}.`,{pri:2}]:null});
+  const a=o[p-2];VO.say('eng',`P${p}.`+(a?` ${Cap(nm(a))} ahead, ${gapw(tgap(a,player)??0)}.`:' You are leading, nice work.'),{pri:2});}
+ VO.tk+=dt;if(VO.tk<.4||raceT<4)return;VO.tk=0;
+ const o=order().filter(c=>!c.dnf),pos=new Map(o.map((c,k)=>[c,k]));
+ // a pass is only called once it has stuck for over a second
+ for(let k=0;k<o.length-1;k++){const A=o[k],B=o[k+1],pa=VO.prevPos.get(A),pb=VO.prevPos.get(B);
+  if(pa!=null&&pb!=null&&pa>pb){const key=A.num+'>'+B.num;if(!VO.pend[key])VO.pend[key]={t:raceT,dv:(Math.abs(A.vl||A.v)-Math.abs(B.vl||B.v))*3.6,i:A.i,lapped:prog(A)-prog(B)>LEN*.5,binc:!!B.inc};}}
+ for(const key in VO.pend){const P=VO.pend[key],[an,bn]=key.split('>'),A=byNum(an),B=byNum(bn);
+  if(!A||!B||pos.get(A)==null||pos.get(B)==null||pos.get(A)>pos.get(B)){delete VO.pend[key];continue;}
+  if(raceT-P.t<1.2)continue;delete VO.pend[key];if(B.fin!=null||A.fin!=null||B.parked)continue;
+  if(VO.cool['pr'+key]&&performance.now()<VO.cool['pr'+key])continue;VO.cool['pr'+key]=performance.now()+20000;
+  const n=pos.get(A)+1,where=atT(P.i),dv=Math.round(P.dv);
+  if(P.lapped){if(B.isP)VO.say('eng',`${Cap(nm(A))} is lapping you.`,{pri:1,key:'lapP',cd:30});else if(A.isP)VO.say('eng',`Lapping ${nm(B)}, good.`,{pri:1,key:'lapA',cd:30});else VO.say('c2',`${Cap(nm(A))} laps ${nm(B)}.`,{pri:1,key:'lap',cd:30});continue;}
+  if(A.isP){const ahead=o[n-2];VO.say('eng',pick('ovP',[`Great move! P${n}.`,`Nice pass on ${nm(B)}, P${n}.`,`Yes! P${n}.`])+(ahead?` ${Cap(nm(ahead))} next, ${gapw(tgap(ahead,A)??0)} up the road.`:' You are leading the race!'),{pri:3,key:'ovP',cd:2});
+   VO.say('c1',(n===1?'New leader! ':'')+`${Cap(VO.me())} goes past ${nm(B)} ${where} for P${n}!`,{pri:n<=3?3:2,key:'ov',cd:3,next:()=>P.binc?['c2',`${Cap(nm(B))} made a mistake there, and paid for it.`,{pri:1}]:dv>9?['c2',`They were carrying ${dv} km/h more, ${nm(B)} couldn't defend.`,{pri:1}]:null});}
+  else if(B.isP){VO.say('eng',`${Cap(nm(A))} got by. P${n+1}. Stay with him.`,{pri:3,key:'ovB',cd:2});VO.say('c1',`${Cap(nm(A))} passes ${VO.me()} ${where}, up to P${n}.`,{pri:2,key:'ov',cd:3});}
+  else VO.say('c1',(n===1?`Change of lead! `:'')+`${Cap(nm(A))} overtakes ${nm(B)} ${where} for P${n}.`,{pri:n===1?3:n<=3?2:1,key:n===1?'lead':'ov',cd:n===1?5:7,next:()=>P.binc?['c2',`That's after ${nm(B)}'s mistake.`,{pri:1}]:dv>12?['c2',`Huge speed difference, ${dv} km/h.`,{pri:1}]:null});}
+ VO.prevPos=pos;
+ // close fights, measured as the real time gap, held for a while
+ if(raceT>28)for(let k=0;k<o.length-1;k++){const A=o[k],B=o[k+1],g=tgap(A,B),key=A.num+'-'+B.num;if(g!=null&&g<.7){VO.battle[key]=(VO.battle[key]||0)+.4;}else VO.battle[key]=0;
+  if(VO.battle[key]>10){VO.battle[key]=-25;const n=k+1;
+   if(B.isP)VO.say('eng',`${Cap(nm(A))} is ${gapw(g)} ahead.`+(player.drsOk?' You have DRS, use it.':(()=>{const lf=100-Math.round((A.wear[0]+A.wear[1]+A.wear[2]+A.wear[3])*25);return lf<80?` His tyres are down to ${lf} percent, keep the pressure on.`:' Stay close and wait for a mistake.';})()),{pri:2,key:'chase',cd:40});
+   else if(A.isP)VO.say('eng',`${Cap(nm(B))} is ${gapw(g)} behind, defend into the braking zones.`,{pri:2,key:'def',cd:40});
+   VO.say('c1',`What a fight for P${n}! ${Cap(nm(A))} with ${nm(B)} right behind, just ${gapw(g)} between them.`,{pri:1,key:'battle',cd:30});}}};
+
+// stop talking when the race is paused or left; let iOS speak later by starting a silent line on the Start tap
+{const sp0=setPause;setPause=function(v){if(v)VO.stop();return sp0.apply(this,arguments);};
+ const sm0=showMenu;showMenu=function(){VO.stop();return sm0.apply(this,arguments);};
+ const sr0=startRace;startRace=function(){VO.stop();VO.lapGap={};VO.cool={};VO.pend={};VO.battle={};VO.prevPos=new Map();
+  if(SS&&(opt.com===1||opt.eng===1))try{SS.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u);VO.pickVoices();}catch(e){}return sr0.apply(this,arguments);};
+ $('start').onclick=startRace;$('again').onclick=startRace;}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();
