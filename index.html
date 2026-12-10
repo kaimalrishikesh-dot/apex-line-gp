@@ -370,7 +370,7 @@ body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none
       <button role="tab" data-t="race" aria-selected="true">Race</button><button role="tab" data-t="board" aria-selected="false">Leaderboards</button><button role="tab" data-t="online" aria-selected="false">Online</button><button role="tab" data-t="music" aria-selected="false">Music</button><button role="tab" data-t="car" aria-selected="false">Car</button><button role="tab" data-t="assists" aria-selected="false">Assists</button><button role="tab" data-t="rc" aria-selected="false">Race control</button><button role="tab" data-t="display" aria-selected="false">Display</button><button role="tab" data-t="keys" aria-selected="false">Controls</button>
     </nav>
     <section class="tabp on" data-t="race" role="tabpanel">
-      <div class="field"><span class="lbl">Session <i>time trial is offline only</i></span><div class="cards mode" id="mode"></div></div>
+      <div class="field"><span class="lbl">Session <i>time trial is solo: starting one leaves any online room</i></span><div class="cards mode" id="mode"></div></div>
       <div class="field"><span class="lbl">Circuit <i>changing circuit reloads the page</i></span><div class="cards" id="trk"></div></div>
       <div class="field"><span class="lbl">Weather <i>reloads the page</i></span><div class="cards wx" id="wx"></div></div>
       <div class="row2"><div class="field"><span class="lbl">Race length</span><div class="opts seg" id="laps"></div></div>
@@ -2024,9 +2024,10 @@ const NET=window.NET={seen:{},hseen:0,on:false,host:false,racing:false,allowSetu
    +(on&&NET.players.length<2?'<p class="nnote">Waiting for friends to join…</p>':'');
   const max=Math.max(0,MAXP-NET.players.length);NET.ai=Math.min(NET.ai,max);
   $('nAi').innerHTML=Array.from({length:max+1},(_,i)=>`<button aria-pressed="${NET.ai===i}" data-a="${i}" ${NET.host?'':'disabled'}>${i===0?'None':i}</button>`).join('');
-  if(on&&!NET.host){startBtn.disabled=true;startBtn.innerHTML='Waiting for host <span>'+NET.players.length+' in room</span>';}
+  if(on&&opt.mode===1){startBtn.disabled=false;startBtn.innerHTML='Start time trial <span>leaves the room</span>';}
+  else if(on&&!NET.host){startBtn.disabled=true;startBtn.innerHTML='Waiting for host <span>'+NET.players.length+' in room</span>';}
   else if(on){startBtn.disabled=false;startBtn.innerHTML='Start online race <span>'+NET.players.length+' player'+(NET.players.length>1?'s':'')+'</span>';}
-  else{startBtn.disabled=false;startBtn.innerHTML=startHTML;}
+  else{startBtn.disabled=false;startBtn.innerHTML=opt.mode===1?startHTML.replace('Start race','Start driving'):startHTML;}
   const tag=$('netTag');if(tag){tag.hidden=!on;tag.textContent='ONLINE · '+(NET.code||'')+' · '+NET.players.length+' in room'+(NET.host?' · host':NET.rtt?' · '+Math.round(NET.rtt)+' ms':'');}
   if(window.updSummary)updSummary();}
  $('nAi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!NET.host)return;NET.ai=+b.dataset.a;lobby();});
@@ -2034,7 +2035,7 @@ const NET=window.NET={seen:{},hseen:0,on:false,host:false,racing:false,allowSetu
  $('nJoin').onclick=()=>{try{localStorage.setItem('apexname',myName());}catch(e){}NET.retry=0;join($('nCode').value);};
  $('nCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('nJoin').click();}});
  $('nCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
- $('nLeave').onclick=leave;
+ $('nLeave').onclick=leave;NET.leave=leave;NET.ui=ui;
  $('nCopy').onclick=async()=>{const url=location.origin+location.pathname+'#room='+NET.code,txt='Race me in Apex Line GP! Room code '+NET.code;
   try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Apex Line GP',text:txt,url});return;}await navigator.clipboard.writeText(url);stat('Invite link copied: '+url);}catch(e){stat('Invite link: '+url);}};
  $('menu').addEventListener('click',e=>{if(NET.on&&e.target.closest('#liv'))setTimeout(hello,0);});
@@ -2047,6 +2048,8 @@ const NET=window.NET={seen:{},hseen:0,on:false,host:false,racing:false,allowSetu
  const s=ses(),inv=(location.hash.match(/room=([A-Za-z0-9]{5})/)||[])[1];
  if(s&&s.code){tab('online');s.host?create(s.code,true):join(s.code,true);}
  else if(inv){tab('online');$('nCode').value=inv.toUpperCase();join(inv);}
+ // the invite has been used: take it out of the address so later visits don't quietly rejoin the room
+ if(inv)try{const h=location.hash.replace(/[#&]?room=[A-Za-z0-9]{5}/,'').replace(/^#?&/,'#');history.replaceState(null,'',location.pathname+location.search+(h&&h!=='#'?h:''));}catch(e){}
  ui();
 }
 /* remote cars: follow the latest state from the network, predicted forward and eased in */
@@ -2502,10 +2505,13 @@ if(opt.mode==null)opt.mode=0;
 // the menu: pick Grand Prix or Time trial
 opts('mode',[{n:'Grand Prix',v:0,html:'<b>Grand Prix</b><small>Race five rivals with flags, penalties and a chequered flag</small>'},
  {n:'Time trial',v:1,html:'<b>Time trial</b><small>Just you and the clock. Keep lapping as long as you like: every clean lap counts for the leaderboards</small>'}],'mode');
-{const sync=()=>{const tt=opt.mode===1;['laps','diff'].forEach(id=>{const f=$(id)&&$(id).closest('.field');if(f)f.classList.toggle('dim',tt);});if(window.updSummary)updSummary();const st=$('start');if(st&&st.firstChild&&st.firstChild.nodeType===3)st.firstChild.textContent=tt?'Start driving ':'Start race ';};
- const us0=window.updSummary;if(us0)window.updSummary=()=>{us0();if(opt.mode===1){const s=$('summary');if(s){[...s.children].forEach(ch=>{const t=ch.textContent;if(/ laps?$/.test(t))ch.textContent='Time trial';else if(/ opponents$/.test(t))ch.remove();});}}};
+{const sync=()=>{const tt=opt.mode===1;['laps','diff'].forEach(id=>{const f=$(id)&&$(id).closest('.field');if(f)f.classList.toggle('dim',tt);});if(window.updSummary)updSummary();if(window.NET&&NET.ui&&NET.on){NET.ui();return;}const st=$('start');if(st&&st.firstChild&&st.firstChild.nodeType===3)st.firstChild.textContent=tt?'Start driving ':'Start race ';};
+ const us0=window.updSummary;if(us0)window.updSummary=()=>{us0();if(opt.mode===1){const s=$('summary');if(s&&window.NET&&NET.on)s.insertAdjacentHTML('afterbegin','<span>Starting leaves the online room</span>');if(s){[...s.children].forEach(ch=>{const t=ch.textContent;if(/ laps?$/.test(t))ch.textContent='Time trial';else if(/ opponents$/.test(t))ch.remove();});}}};
  $('mode').addEventListener('click',()=>setTimeout(sync,0));sync();}
 
+// time trial is solo: if you're in an online room, starting one leaves the room first
+{const st0=startRace;startRace=function(){if(opt.mode===1&&window.NET&&NET.on&&NET.leave&&!(window.AUTO&&AUTO.on)){NET.leave();setTimeout(()=>flash('Left the online room · time trial is solo',2.2),400);}return st0.apply(this,arguments);};
+ $('start').onclick=startRace;$('again').onclick=startRace;}
 // the session: no rivals, a rolling start a few hundred metres before the line, no chequered flag
 const setupRace0=setupRace;
 setupRace=function(){RES.finalize();setupRace0.apply(this,arguments);const on=TT.on()&&!TT.prev;document.body.classList.toggle('tt',on);$('ttd').hidden=!on;if(!on)return;
