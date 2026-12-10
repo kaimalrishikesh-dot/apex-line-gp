@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Apex Line GP</title>
+<script>window.APEX_BUILD="2026.12.10.0926";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -316,6 +317,10 @@ body.tt #tower,body.tt .tl .box:first-child{display:none}
 body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none}
 @keyframes voin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (max-width:600px){#vo{bottom:auto;top:150px}#voTxt{font-size:13.5px}}
+
+#updNote{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.35);font-size:13px}#updNote.go{background:rgba(34,211,107,.12);border-color:rgba(34,211,107,.4)}#updNote[hidden]{display:none}#updNote a{color:inherit}
+#errNote{position:fixed;left:12px;bottom:12px;z-index:50;max-width:min(560px,92vw);display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;background:rgba(120,20,16,.92);color:#fff;font-size:12.5px;line-height:1.35;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+#errNote[hidden]{display:none}#errNote button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer;padding:0 2px}
 </style>
 </head>
 <body>
@@ -336,7 +341,7 @@ body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none
     <div class="row"><b id="spd">0</b><span>km/h</span><b id="gear">N</b></div>
     <div class="rpm"><i id="rpmbar"></i></div><div><span id="drs">DRS</span></div><div id="tow" hidden>Slipstream</div><div class="tyr"><div class="tg"><i id="ty0"></i><i id="ty1"></i><i id="ty2"></i><i id="ty3"></i></div><span id="tyinfo"></span></div>
   </div>
-  <div id="vo" hidden><span id="voWho"></span><span id="voTxt"></span></div><div id="ttd" class="box" hidden><b id="ttdv">Out lap</b><small id="ttds"></small></div><div id="lights" class="box" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="errNote" hidden><span></span><button aria-label="Dismiss">✕</button></div><div id="vo" hidden><span id="voWho"></span><span id="voTxt"></span></div><div id="ttd" class="box" hidden><b id="ttdv">Out lap</b><small id="ttds"></small></div><div id="lights" class="box" hidden><i></i><i></i><i></i><i></i><i></i></div>
   <div class="ctl"><button id="bPause" class="box" aria-label="Pause"><b>❚❚</b><span> Pause</span></button><button id="bRestart" class="box" aria-label="Restart race"><b>↻</b><span> Restart</span></button><button id="bCam" class="box" aria-label="Change camera"><b>◎</b><span> Camera</span></button><button id="bMusic" class="box" aria-label="Show music player" hidden><b>♫</b><span> Music</span></button></div>
   <canvas id="gm" class="box" width="200" height="200" aria-label="G-force meter"></canvas>
   <div id="flag" class="box" hidden></div><div class="sbsi box" id="sbsL"></div><div class="sbsi box" id="sbsR"></div><div id="rcfeed"></div><div id="tower"></div>
@@ -356,6 +361,7 @@ body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none
       <div class="brand"><h1>APEX LINE <em>GP</em></h1><div id="acctBar" class="acctbar" hidden></div><p id="tdesc"></p></div>
     </header>
     <div class="mstart box"><div id="summary" class="chips"></div><button class="go" id="start">Start race <span>Enter ↵</span></button></div>
+    <p id="updNote" hidden></p>
     <nav class="tabs" role="tablist" aria-label="Settings">
       <button role="tab" data-t="race" aria-selected="true">Race</button><button role="tab" data-t="board" aria-selected="false">Leaderboards</button><button role="tab" data-t="online" aria-selected="false">Online</button><button role="tab" data-t="music" aria-selected="false">Music</button><button role="tab" data-t="car" aria-selected="false">Car</button><button role="tab" data-t="assists" aria-selected="false">Assists</button><button role="tab" data-t="rc" aria-selected="false">Race control</button><button role="tab" data-t="display" aria-selected="false">Display</button><button role="tab" data-t="keys" aria-selected="false">Controls</button>
     </nav>
@@ -433,6 +439,7 @@ body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none
       <div class="field"><span class="lbl">Graphics <i>reloads the page</i></span><div class="opts seg" id="gfx"></div></div>
       <div class="field"><span class="lbl">3D view <i>press V during a race to switch</i></span><div class="opts seg" id="s3d"></div></div>
       <div class="field"><span class="lbl">Play anywhere</span><div class="opts"><button id="dl">Download game (plays offline)</button><button id="inst" hidden>Install as app</button></div><p id="dlnote" class="note"></p></div>
+      <p class="note" id="ver" style="opacity:.55;font-size:12px;margin-top:4px"></p>
     </section>
     <section class="tabp" data-t="keys" role="tabpanel">
       <div class="keys">
@@ -3847,6 +3854,32 @@ VO.tick=dt=>{if(VO.lineQ&&VO.lineQ.length){const now=VO.lineQ.filter(x=>raceT-x.
  const sr0=startRace;startRace=function(){VO.stop();VO.lapGap={};VO.cool={};VO.pend={};VO.battle={};VO.prevPos=new Map();
   if(SS&&(opt.com===1||opt.eng===1))try{SS.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u);VO.pickVoices();}catch(e){}return sr0.apply(this,arguments);};
  $('start').onclick=startRace;$('again').onclick=startRace;}
+
+/* ---------- version, updates and error reports ----------
+   Every build carries its own version. The website and the installed app check for a newer one when they open and
+   switch to it straight away; a downloaded offline copy says when a newer version exists. If anything goes wrong,
+   a small note says what, so it can be reported. */
+{const B=window.APEX_BUILD||'dev',GH='https://kaimalrishikesh-dot.github.io/apex-line-gp/',hosted=/github\.io$/.test(location.hostname)||location.hostname==='localhost',file=location.protocol==='file:';
+ const v=$('ver');if(v)v.textContent='Version '+B+(file?' · offline copy':window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches?' · installed app':'');
+ const note=(html,cls)=>{const n=$('updNote');if(!n)return;n.innerHTML=html;n.className=cls||'';n.hidden=false;};
+ async function check(){if(!(hosted||file)||B==='dev')return;try{
+   const r=await fetch((hosted?'version.json':GH+'version.json')+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j.build||j.build<=B)return;
+   if(hosted){let done=null;try{done=sessionStorage.getItem('apexupd');}catch(e){}
+    if(done===j.build){note('A newer version ('+j.build+') is out. Close and reopen the game to finish updating.');return;}
+    try{sessionStorage.setItem('apexupd',j.build);}catch(e){}
+    note('Updating to version '+j.build+'…','go');
+    try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}catch(e){}
+    if(state==='menu')setTimeout(()=>location.reload(),900);else{note('Version '+j.build+' is ready: it loads when you go back to the menu.','go');const w=setInterval(()=>{if(state==='menu'){clearInterval(w);location.reload();}},2000);}}
+   else note('This is an offline copy (version '+B+'). Version '+j.build+' is out: <a href="'+GH+'" target="_blank" rel="noopener">play the latest online</a> or download it again.');}catch(e){}}
+ setTimeout(check,1500);
+ // a pinned app is often left open: look again whenever it comes back to the front (at most once a minute)
+ {let last=0;const again=()=>{if(document.hidden||performance.now()-last<60000)return;last=performance.now();check();};addEventListener('focus',again);document.addEventListener('visibilitychange',again);}
+ // errors: show the first few on screen, so a problem can be described exactly
+ const seen=new Set();const show=(m)=>{m=String(m||'Unknown error').slice(0,220);if(seen.has(m)||seen.size>3)return;seen.add(m);
+  const e=$('errNote');if(!e)return;e.querySelector('span').textContent=m+' · version '+B;e.hidden=false;};
+ addEventListener('error',ev=>{if(ev&&ev.message&&!/ResizeObserver|Script error/.test(ev.message))show(ev.message+(ev.lineno?' (line '+ev.lineno+')':''));});
+ addEventListener('unhandledrejection',ev=>{const r=ev&&ev.reason;const m=r&&(r.message||String(r));if(m&&!/fetch|network|Failed to|peer|Lost connection|NotAllowed/i.test(m))show(m);});
+ const x=$('errNote');if(x)x.querySelector('button').onclick=()=>x.hidden=true;}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();
