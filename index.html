@@ -323,6 +323,7 @@ body.tt #tower,body.tt .tl .box:first-child{display:none}
 #voWho{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#ffd23f}#vo.eng #voWho{color:#22d36b}
 #voTxt{font-size:15px;line-height:1.35;color:#fff}
 #vo[hidden],#ttd[hidden]{display:none!important}
+body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none}
 @keyframes voin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (max-width:600px){#vo{bottom:auto;top:150px}#voTxt{font-size:13.5px}}
 </style>
@@ -930,7 +931,10 @@ for(const side of [1,-1]){const arr=side>0?SFP:SFN;for(const t of [1,2])runs(i=>
 adT.repeat.set(1,1);
 const wmat=new THREE.MeshStandardMaterial({map:adT,roughness:.6,side:THREE.DoubleSide});
 vwall(i=>WP[i],0,1.05,wmat,24);vwall(i=>-WN[i],0,1.05,wmat,-24);
-const fmat=new THREE.MeshStandardMaterial({map:fenceT,alphaTest:0.5,side:THREE.DoubleSide,metalness:.6,roughness:.4});fenceT.repeat.set(1,22);
+const fmat=new THREE.MeshStandardMaterial({map:fenceT,alphaTest:0.5,side:THREE.DoubleSide,color:0x8a9097,metalness:.3,roughness:.65});
+// the wire mesh fades away when a camera is right up against it, so it never fills the screen with a web of lines
+fmat.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vFw;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vFw=(modelMatrix*vec4(transformed,1.)).xyz;');
+ sh.fragmentShader='varying vec3 vFw;\n'+sh.fragmentShader.replace('#include <alphamap_fragment>','#include <alphamap_fragment>\n diffuseColor.a*=smoothstep(5.,14.,distance(vFw,cameraPosition));');};fenceT.repeat.set(1,22);
 vwall(i=>WP[i]+.3,1.05,4.2,fmat,1).castShadow=false;vwall(i=>-WN[i]-.3,1.05,4.2,fmat,1).castShadow=false;
 {const pts=[];for(const side of [1,-1]){const arr=side>0?SFP:SFN;for(let k=0;k<N;k+=2)if(arr[k]){const o=side*(wallAt(k,side)-.45);pts.push([PX[k]+SX(k)*o,PZ[k]+SZ(k)*o,Yat(k,o)]);}}
  const tm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.36,.36,1.05,12).translate(0,.52,0),new THREE.MeshStandardMaterial({map:tyreStackT,roughness:.9}),pts.length);
@@ -1470,7 +1474,7 @@ const SKN=1600,skP=new Float32Array(SKN*18),skG=new THREE.BufferGeometry();skG.s
 const skMesh=new THREE.Mesh(skG,new THREE.MeshBasicMaterial({color:0x070707,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,...PO(-5,-10)}));skMesh.frustumCulled=false;scene.add(skMesh);let skI=0;
 function skidMark(c){const on=c.skid>.45&&c.surf>.8&&Math.abs(c.vl)>4,sx=Math.sin(c.h),sz=Math.cos(c.h);const L=c.skL||(c.skL=[null,null]);
  for(let w=0;w<2;w++){const side=w?.84:-.84,x=c.x-sx*1.45+sz*side,z=c.z-sz*1.45-sx*side,pv=L[w];
-  if(on&&pv){const dx=x-pv[0],dz=z-pv[1],d=Math.hypot(dx,dz);if(d>.5){const nx=-dz/d*.18,nz=dx/d*.18,o=(skI++%SKN)*18,y=.062+(c.y||0);
+  if(on&&pv){const dx=x-pv[0],dz=z-pv[1],d=Math.hypot(dx,dz);if(d>6){L[w]=[x,z];continue;}if(d>.5){const nx=-dz/d*.18,nz=dx/d*.18,o=(skI++%SKN)*18,y=.062+(c.y||0);
    skP.set([pv[0]-nx,y,pv[1]-nz,x-nx,y,z-nz,x+nx,y,z+nz,pv[0]-nx,y,pv[1]-nz,x+nx,y,z+nz,pv[0]+nx,y,pv[1]+nz],o);L[w]=[x,z];skG.attributes.position.needsUpdate=true;}}
   else L[w]=on?[x,z]:null;}}
 const SPN=360,spGr=new Float32Array(SPN),spP=new Float32Array(SPN*3),spV=new Float32Array(SPN*3),spL=new Float32Array(SPN),spA=new Float32Array(SPN);let spI=0;
@@ -2595,7 +2599,7 @@ const radioClick=()=>{const a=window.__au;if(!a)return;try{const x=a.ctx,n=Math.
  const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1900;f.Q.value=.8;g.gain.value=.12*((opt.vol??80)/100);s.connect(f).connect(g).connect(x.destination);s.start();}catch(e){}};
 VO.pump=()=>{if(VO.cur)return;const now=performance.now();VO.q=VO.q.filter(i=>i.exp>now&&VO.allowed(i.who));if(!VO.q.length)return;
  let k=0;VO.q.forEach((x,j)=>{if(x.pri>VO.q[k].pri)k=j;});const it=VO.q.splice(k,1)[0];VO.cur=it;
- const el=$('vo');el.className=it.who==='eng'?'eng':'com';$('voWho').textContent=VOICE[it.who].label;$('voTxt').textContent=it.cap;el.hidden=false;
+ const el=$('vo');el.className=(it.who==='eng'?'eng':'com')+($('results').hidden?'':' top');$('voWho').textContent=VOICE[it.who].label;$('voTxt').textContent=it.cap;el.hidden=false;
  const mode=it.who==='eng'?opt.eng:opt.com,est=1200+it.say.split(/\s+/).length*370;let ended=false;
  const done=()=>{if(ended)return;ended=true;clearTimeout(VO.to);if(it.who==='eng')radioClick();duck(false);
   setTimeout(()=>{if(VO.cur===it){VO.cur=null;if(!VO.q.length)$('vo').hidden=true;}const n=it.next&&it.next();if(n)VO.say(n[0],n[1],n[2]||{});VO.pump();},it.who==='eng'?380:260);};
