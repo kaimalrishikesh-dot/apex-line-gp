@@ -52,6 +52,11 @@ Pick a class on the **Car** tab; the whole grid races in it, and each class has 
 | Single-seater | 1020 hp | 798 kg | 349 km/h | Open wheels, huge downforce, DRS |
 | Le Mans prototype | 700 hp | 1040 kg | 331 km/h | Closed cockpit, 7 gears, hybrid V8 sound |
 | GT | 550 hp | 1300 kg | 288 km/h | Road-car shape, 6 gears, little downforce, V8 rumble; best with the driver aids on |
+| Touring car | 350 hp | 1265 kg | 250 km/h | Tall saloon, turbo four-cylinder, front-heavy |
+| Stock car | 670 hp | 1550 kg | 290 km/h | Big, heavy V8 saloon, 5 gears |
+| Classic single-seater | 410 hp | 500 kg | 270 km/h | 1960s cigar shape: no wings, skinny tyres, V8 |
+
+Open the **3D garage** from the Car tab to walk round every car: drag to turn it, scroll or pinch to zoom, try liveries, then pick one to race.
 
 In online races everyone uses the host's class.
 
