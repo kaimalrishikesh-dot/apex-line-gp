@@ -284,6 +284,29 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 .gliv button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
 .gact .ncta{min-width:180px}
 @media (max-width:640px){.gtop span{display:none}.ginfo h2{font-size:26px}.gbar>button{width:44px;height:44px}}
+
+/* 3D car photos on the cards */
+.cards button img.th3d{width:calc(100% + 8px);margin:-6px -4px 0;aspect-ratio:16/9;object-fit:cover;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transition:transform .2s}
+.cards button.has3d svg{display:none}
+.cards.liv{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.cards button{transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .18s,border-color .18s}
+.cards button.tilt{box-shadow:0 18px 34px rgba(0,0,0,.45);transition:transform .05s linear,box-shadow .18s}
+.cards button.tilt img.th3d{transform:translateZ(26px) scale(1.04)}
+@media (max-width:600px){#cls.cards,.cards.liv{grid-template-columns:1fr 1fr!important;gap:8px}#cls.cards button{padding:8px 10px}#cls.cards button small,#cls.cards button .d{display:none}#cls.cards button b,#cls.cards button strong{font-size:14px}#cls.cards .spec{font-size:11px;gap:7px;flex-wrap:wrap}#cls.cards .spec span{white-space:nowrap}.cards.liv{grid-template-columns:repeat(3,1fr)!important}.cards.liv button{padding:6px 8px;font-size:13px}}
+/* depth: the menu sits in perspective, the title is extruded */
+.menu2{perspective:1600px}.mshell{transform-style:preserve-3d;will-change:transform}
+.brand h1{color:#fff;text-shadow:0 1px 0 #d6dbe0,0 2px 0 #b9c0c7,0 3px 0 #9ea6ae,0 4px 0 #838c95,0 5px 0 #6a737c,0 6px 1px rgba(0,0,0,.25),0 8px 6px rgba(0,0,0,.25),0 14px 22px rgba(0,0,0,.45)}
+.brand h1 em{text-shadow:0 1px 0 #e0352b,0 2px 0 #c62c23,0 3px 0 #ab241c,0 4px 0 #911d16,0 5px 0 #761710,0 6px 1px rgba(0,0,0,.25),0 8px 6px rgba(0,0,0,.25),0 14px 22px rgba(0,0,0,.45)}
+.box,.mstart,.ncard,.acct,.lbcol{box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07)}
+.ncta,.go{box-shadow:0 4px 0 rgba(120,14,10,.9),0 10px 20px rgba(0,0,0,.35)}.ncta:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,14,10,.9),0 4px 10px rgba(0,0,0,.35)}
+/* depth: race HUD panels angled like cockpit screens (big screens only) */
+@media (pointer:fine) and (min-width:900px){
+ .tl,#tower{transform:perspective(900px) rotateY(11deg);transform-origin:left center}
+ .tr,#rcfeed{transform:perspective(900px) rotateY(-11deg);transform-origin:right center}
+ .dash{transform:translateX(-50%) perspective(800px) rotateX(14deg);transform-origin:50% 100%}
+ #map{transform:perspective(800px) rotateY(9deg) rotateX(6deg);transform-origin:left bottom}
+ .tl .box,.tr,.dash,#tower>*,.rcm{box-shadow:0 14px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.1)}
+ #spd,#gear{text-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.4)}}
 </style>
 </head>
 <body>
@@ -595,7 +618,7 @@ const CLASSES=[
   vp:{a:1.35,b:1.05,L:2.4,hcg:.3,Iz:520,aeroF:.4,TRK:1.5,rf:.58},wing:[{cl:.12,cd:.6},{cl:.16,cd:.62},{cl:.2,cd:.64}],
   mu:.8,brk:17000,bb:.6,top:[0,22,34,46,58,72],ng:5,rev:.78,cyl:8,turbo:0,drs:0,cam:{t:[-.5,1.15],c:[-.35,.9],n:[1.9,.5]}}];
 // the garage can show a class without racing it
-const VIEWCLS=()=>(window.GARAGE&&GARAGE.on)?CLASSES[GARAGE.cls]:CLS();
+const VIEWCLS=()=>window.__VC!=null?CLASSES[window.__VC]:(window.GARAGE&&GARAGE.on)?CLASSES[GARAGE.cls]:CLS();
 if(window.APEX_CLASS_TWEAK)for(const k in window.APEX_CLASS_TWEAK){const t=window.APEX_CLASS_TWEAK[k],c=CLASSES[k];if(t.vp)Object.assign(c.vp,t.vp);for(const f in t)if(f!=='vp')c[f]=t[f];}
 const CLS=()=>CLASSES[opt.car|0]||CLASSES[0];
 let NG=8,BRK=26000;
@@ -1590,7 +1613,7 @@ function updCamera(dt){
  curCam=m;p.m.helmet.visible=p.m.visor.visible=m!==3;
  let fov=62,fovRate=5;const kmh=Math.abs(p.vl)*3.6,spdFov=12*Math.max(0,Math.min(1,(kmh-60)/260));
  if(state==='menu'&&window.GARAGE&&GARAGE.on){const G=GARAGE;if(!G.drag)G.yaw+=dt*.18;const cp=Math.cos(G.pitch),tz=-p.h;camera.position.set(p.x+Math.sin(G.yaw+p.h)*cp*G.dist,py+.45+Math.sin(G.pitch)*G.dist,p.z+Math.cos(G.yaw+p.h)*cp*G.dist);camera.lookAt(p.x,py+.5-.17*G.dist,p.z);fov=40;}
- else if(state==='menu'){menuA+=dt*.12;camera.position.set(p.x+Math.cos(menuA)*15,py+3+Math.sin(menuA*.7)*1.3,p.z+Math.sin(menuA)*15);camera.lookAt(p.x,py+.6,p.z);fov=42;}
+ else if(state==='menu'){menuA+=dt*.12;camera.position.set(p.x+Math.cos(menuA)*15,py+3+Math.sin(menuA*.7)*1.3,p.z+Math.sin(menuA)*15);{const q=window.__par;if(q){camera.position.x+=q.x*1.6*Math.sin(menuA);camera.position.z-=q.x*1.6*Math.cos(menuA);camera.position.y-=q.y*.9;}}camera.lookAt(p.x,py+.6,p.z);fov=42;}
  else if(m===0||m===1){// chase boom trails the car's direction of travel, so the car visibly yaws in frame
   const far=m===1,vh=Math.hypot(p.vx,p.vz)>4?Math.atan2(p.vx,p.vz):p.h,tg=p.h+Math.max(-.55,Math.min(.55,angD(vh,p.h)));if(!camInit){camH=tg;camInit=true;camS=0;camY=0;}
   camH+=angD(tg,camH)*(1-Math.exp(-dt*(far?4:5.5)));camS+=(Math.max(-45,Math.min(25,p.ax||0))*.018-camS)*(1-Math.exp(-dt*4));camY+=((p.lat||0)*-.012-camY)*(1-Math.exp(-dt*3));
@@ -2309,6 +2332,69 @@ const GARAGE=window.GARAGE={on:false,cls:0,liv:0,yaw:.7,pitch:.16,dist:7.2,drag:
  el.tabIndex=-1;
  addEventListener('keydown',e=>{if(!GARAGE.on)return;e.stopPropagation();e.preventDefault();
   if(e.key==='Escape')close();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key==='Enter')$('gPick').click();},true);}
+
+/* ---------- 3D photos of the real car models for the Car tab (a small studio renderer of its own) ---------- */
+{const W=480,Hh=270;let R=null,sc=null,cam=null,queue=[],busy=false;const cache={};
+ window.__VC=null;
+ function studio(){if(R)return true;
+  try{R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){return false;}
+  R.setPixelRatio(1);R.setSize(W,Hh,false);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setClearColor(0x000000,0);
+  sc=new THREE.Scene();
+  // reflections: a soft gradient room with two light panels, baked into an environment map
+  try{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
+   gr.addColorStop(0,'#c9d2de');gr.addColorStop(.48,'#8d96a3');gr.addColorStop(.52,'#2a2e36');gr.addColorStop(1,'#121418');g.fillStyle=gr;g.fillRect(0,0,512,256);
+   g.fillStyle='#ffffff';g.fillRect(60,40,120,44);g.fillRect(330,56,90,34);
+   const et=new THREE.CanvasTexture(c);et.mapping=THREE.EquirectangularReflectionMapping;et.encoding=THREE.sRGBEncoding;
+   const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromEquirectangular(et).texture;pm.dispose();et.dispose();
+   // some GPUs bake the map badly (everything renders black): check with a test ball and drop it if so
+   const tb=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}));sc.add(tb);
+   const tc=new THREE.PerspectiveCamera(30,W/Hh,.1,20);tc.position.set(0,0,5);R.render(sc,tc);
+   const px=new Uint8Array(4),gl=R.getContext();gl.readPixels(W/2|0,Hh/2|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);sc.remove(tb);tb.geometry.dispose();tb.material.dispose();
+   if(px[0]+px[1]+px[2]<30)sc.environment=null;}catch(e){sc.environment=null;}
+  sc.add(new THREE.HemisphereLight(0xe8eeff,0x2a2e35,.7));
+  const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(4,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:25});sun.shadow.bias=-.0004;sc.add(sun);
+  const rim=new THREE.DirectionalLight(0x9fc4ff,1.1);rim.position.set(-6,3,-6);sc.add(rim);
+  // a turntable floor that fades into the card
+  const fc=document.createElement('canvas');fc.width=fc.height=256;const g=fc.getContext('2d'),gr=g.createRadialGradient(128,128,10,128,128,128);
+  gr.addColorStop(0,'rgba(40,44,52,1)');gr.addColorStop(.7,'rgba(30,33,40,.7)');gr.addColorStop(1,'rgba(30,33,40,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(5.2,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(fc),color:0x6c717a,transparent:true,roughness:.9,depthWrite:false}));fl.receiveShadow=true;sc.add(fl);
+  cam=new THREE.PerspectiveCamera(26,W/Hh,.1,100);return true;}
+ function snap(ci,li){const key=ci+'_'+li;if(cache[key])return cache[key];if(!studio())return null;
+  const L=LIVERIES[li]||LIVERIES[0];window.__VC=ci;let m;try{m=makeCar(L.c,L.a,7,'APEX',L.t===undefined?L.a:L.t);}finally{window.__VC=null;}
+  m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;}});m.g.position.set(0,.04,0);m.g.rotation.y=.12;sc.add(m.g);
+  const long=CLASSES[ci].id==='sc'||CLASSES[ci].id==='lmp'||CLASSES[ci].id==='ow';cam.position.set(7.4*(long?1.08:1),2.6,5.6*(long?1.08:1));cam.lookAt(0,.45,0);
+  R.render(sc,cam);const url=R.domElement.toDataURL('image/png');sc.remove(m.g);
+  m.g.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(x=>{if(x&&x.map&&x.map.isCanvasTexture)x.map.dispose();});}});
+  return cache[key]=url;}
+ window.__thumb={snap,get sc(){return sc},get R(){return R},clear(){for(const k in cache)delete cache[k];}};
+ function pump(){if(busy||!queue.length)return;busy=true;const job=queue.shift();
+  setTimeout(()=>{try{const url=snap(job.ci,job.li);if(url)job.done(url);}catch(e){}busy=false;pump();},16);}
+ const want=(ci,li,done)=>{queue.push({ci,li,done});pump();};
+ // class cards: each class in your current livery
+ function classCards(){document.querySelectorAll('#cls button').forEach((b,i)=>want(i,opt.liv,url=>{let im=b.querySelector('img.th3d');
+  if(!im){im=document.createElement('img');im.className='th3d';im.alt='';b.insertBefore(im,b.firstChild);}im.src=url;b.classList.add('has3d');}));}
+ // livery cards: your current class in every livery
+ function liveryCards(){document.querySelectorAll('#liv button').forEach((b,i)=>want(opt.car|0,i,url=>{let im=b.querySelector('img.th3d');
+  if(!im){im=document.createElement('img');im.className='th3d';im.alt='';b.insertBefore(im,b.firstChild);}im.src=url;b.classList.add('has3d');}));}
+ let done=false;const go=()=>{if(done)return;done=true;queue=[];liveryCards();classCards();};
+ document.querySelector('.tabs [data-t="car"]').addEventListener('click',()=>setTimeout(go,60));
+ // re-shoot the class cards when the livery changes (the livery list re-renders, so re-attach its photos from the cache)
+ $('liv').addEventListener('click',()=>setTimeout(()=>{if(!done)return;queue=[];liveryCards();classCards();},30));
+}
+
+/* ---------- depth: the menu and cards tilt toward the pointer ---------- */
+{const fine=matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ window.__par={x:0,y:0};
+ if(fine){const sh=document.querySelector('.mshell'),m=$('menu');let tx=0,ty=0,cx=0,cy=0;
+  addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;});
+  (function loop(){requestAnimationFrame(loop);if(Math.abs(tx-cx)+Math.abs(ty-cy)<.002)return;cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;window.__par.x=cx;window.__par.y=cy;
+   if(sh&&!m.hidden)sh.style.transform=`rotateY(${(cx*1.6).toFixed(3)}deg) rotateX(${(-cy*1.1).toFixed(3)}deg)`;})();
+  // each card leans toward the pointer, and its picture floats above it
+  document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.cards button');document.querySelectorAll('.cards button.tilt').forEach(x=>{if(x!==b){x.classList.remove('tilt');x.style.transform='';}});
+   if(!b)return;const r=b.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+   b.classList.add('tilt');b.style.transform=`perspective(700px) rotateY(${(px*12).toFixed(2)}deg) rotateX(${(-py*10).toFixed(2)}deg) translateZ(14px)`;},{passive:true});}}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();

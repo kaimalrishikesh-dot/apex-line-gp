@@ -58,6 +58,8 @@ Pick a class on the **Car** tab; the whole grid races in it, and each class has 
 
 Open the **3D garage** from the Car tab to walk round every car: drag to turn it, scroll or pinch to zoom, try liveries, then pick one to race.
 
+The class and livery cards in the Car tab are real 3D renders of the game's own car models, shot in a small studio renderer. The menu leans gently toward your pointer, the cards tilt as you hover over them, and on big screens the race HUD is angled like cockpit screens. All of this switches off if your device asks for reduced motion. For true stereo 3D, try the anaglyph or side-by-side modes on the Display tab.
+
 In online races everyone uses the host's class.
 
 ## AI test driver
