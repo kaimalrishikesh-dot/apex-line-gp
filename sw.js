@@ -1,6 +1,6 @@
 // Network first, so updates pushed to GitHub reach players straight away; cached copies keep the game playable offline.
 // BUILD is filled in for every release, so the browser sees a new service worker each time and switches to it at once.
-const BUILD='2026.12.10.0926',CACHE='apex-line-gp';
+const BUILD='2026.12.10.1451',CACHE='apex-line-gp';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

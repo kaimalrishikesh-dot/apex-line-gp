@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 
-<script>window.APEX_BUILD="2026.12.10.0926";</script>
+<script>window.APEX_BUILD="2026.12.10.1451";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -295,7 +295,7 @@ tr.me td{color:#fff;font-weight:600;background:rgba(255,45,45,.16)}
 .cards button.tilt img.th3d{transform:translateZ(26px) scale(1.04)}
 @media (max-width:600px){#cls.cards,.cards.liv{grid-template-columns:1fr 1fr!important;gap:8px}#cls.cards button{padding:8px 10px}#cls.cards button small,#cls.cards button .d{display:none}#cls.cards button b,#cls.cards button strong{font-size:14px}#cls.cards .spec{font-size:11px;gap:7px;flex-wrap:wrap}#cls.cards .spec span{white-space:nowrap}.cards.liv{grid-template-columns:repeat(3,1fr)!important}.cards.liv button{padding:6px 8px;font-size:13px}}
 /* depth: the menu sits in perspective, the title is extruded */
-.menu2{perspective:1600px}.mshell{transform-style:preserve-3d;will-change:transform}
+#menu .box,#menu .mstart{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(16,18,22,.9)}
 .brand h1{color:#fff;text-shadow:0 1px 0 #d6dbe0,0 2px 0 #b9c0c7,0 3px 0 #9ea6ae,0 4px 0 #838c95,0 5px 0 #6a737c,0 6px 1px rgba(0,0,0,.25),0 8px 6px rgba(0,0,0,.25),0 14px 22px rgba(0,0,0,.45)}
 .brand h1 em{text-shadow:0 1px 0 #e0352b,0 2px 0 #c62c23,0 3px 0 #ab241c,0 4px 0 #911d16,0 5px 0 #761710,0 6px 1px rgba(0,0,0,.25),0 8px 6px rgba(0,0,0,.25),0 14px 22px rgba(0,0,0,.45)}
 .box,.mstart,.ncard,.acct,.lbcol{box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -1811,7 +1811,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('show');}
  if(!$('results').hidden&&(now|0)%30<17)renderResults();
  updWeather(dt,now);
- if(opt.s3d)render3D();
+ if(window.PERF&&PERF.skip(now)){}
+ else if(opt.s3d)render3D();
  else if(composer){const p=player,sv=(p&&state!=='menu'&&onboard(curCam))?Math.max(0,Math.min(1,(Math.abs(p.vl)*3.6-120)/210)):0,U=finalPass.uniforms;U.uSpeed.value+=(sv*.8-U.uSpeed.value)*.1;U.uTime.value=now*.001;
   const s=sunV.copy(camera.position).addScaledVector(sunDir,1000).project(camera),fw=camera.getWorldDirection(tmpV).dot(sunDir);
   U.uSun.value.set(s.x*.5+.5,s.y*.5+.5,fw>0&&wx.sunI>1&&Math.abs(s.x)<1.3&&Math.abs(s.y)<1.3?Math.min(1,fw*1.4)*Math.max(0,1-Math.max(0,Math.abs(s.x)-1)*3)*Math.max(0,1-Math.max(0,Math.abs(s.y)-1)*3)*.9:0);
@@ -2436,6 +2437,9 @@ const GARAGE=window.GARAGE={on:false,cls:0,liv:0,yaw:.7,pitch:.16,dist:7.2,drag:
  addEventListener('keydown',e=>{if(!GARAGE.on)return;e.stopPropagation();e.preventDefault();
   if(e.key==='Escape')close();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key==='Enter')$('gPick').click();},true);}
 
+window.freeTree=g=>{const seen=new Set();g.traverse(o=>{if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}
+ const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(!m||seen.has(m))continue;seen.add(m);
+  for(const k of ['map','emissiveMap','alphaMap','normalMap','roughnessMap','metalnessMap','bumpMap','aoMap']){const x=m[k];if(x&&x.isTexture&&!x.keep&&!seen.has(x)){seen.add(x);x.dispose();}}m.dispose();}});};
 /* ---------- 3D photos of the real car models for the Car tab (a small studio renderer of its own) ---------- */
 {const W=480,Hh=270;let R=null,sc=null,cam=null,queue=[],busy=false;const cache={};
  window.__VC=null;
@@ -2469,11 +2473,12 @@ const GARAGE=window.GARAGE={on:false,cls:0,liv:0,yaw:.7,pitch:.16,dist:7.2,drag:
   m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;}});m.g.position.set(0,.04,0);m.g.rotation.y=.12;sc.add(m.g);
   const long=CLASSES[ci].id==='sc'||CLASSES[ci].id==='lmp'||CLASSES[ci].id==='ow';cam.position.set(7.4*(long?1.08:1),2.6,5.6*(long?1.08:1));cam.lookAt(0,.45,0);
   R.render(sc,cam);const url=R.domElement.toDataURL('image/png');sc.remove(m.g);
-  m.g.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(x=>{if(x&&x.map&&x.map.isCanvasTexture&&!x.map.keep)x.map.dispose();});}});
+  freeTree(m.g);
   return cache[key]=url;}
  window.__thumb={snap,get sc(){return sc},get R(){return R},clear(){for(const k in cache)delete cache[k];}};
  function pump(){if(busy||!queue.length)return;busy=true;const job=queue.shift();
-  setTimeout(()=>{try{const url=snap(job.ci,job.li);if(url)job.done(url);}catch(e){}busy=false;pump();},16);}
+  setTimeout(()=>{try{const url=snap(job.ci,job.li);if(url)job.done(url);}catch(e){}busy=false;pump();if(!queue.length){clearTimeout(window.__thRel);window.__thRel=setTimeout(release,4000);}},16);}
+ function release(){if(busy||queue.length||!R)return;try{R.dispose();R.forceContextLoss();}catch(e){}R=null;sc=null;cam=null;}
  const want=(ci,li,done)=>{queue.push({ci,li,done});pump();};
  // class cards: each class in your current livery
  function classCards(){document.querySelectorAll('#cls button').forEach((b,i)=>want(i,opt.liv,url=>{let im=b.querySelector('img.th3d');
@@ -2493,7 +2498,7 @@ const GARAGE=window.GARAGE={on:false,cls:0,liv:0,yaw:.7,pitch:.16,dist:7.2,drag:
  if(fine){const sh=document.querySelector('.mshell'),m=$('menu');let tx=0,ty=0,cx=0,cy=0;
   addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;});
   (function loop(){requestAnimationFrame(loop);if(Math.abs(tx-cx)+Math.abs(ty-cy)<.002)return;cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;window.__par.x=cx;window.__par.y=cy;
-   if(sh&&!m.hidden)sh.style.transform=`rotateY(${(cx*1.6).toFixed(3)}deg) rotateX(${(-cy*1.1).toFixed(3)}deg)`;})();
+})();
   // each card leans toward the pointer, and its picture floats above it
   document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.cards button');document.querySelectorAll('.cards button.tilt').forEach(x=>{if(x!==b){x.classList.remove('tilt');x.style.transform='';}});
    if(!b)return;const r=b.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
@@ -2522,7 +2527,7 @@ opts('mode',[{n:'Grand Prix',v:0,html:'<b>Grand Prix</b><small>Race five rivals 
 // the session: no rivals, a rolling start a few hundred metres before the line, no chequered flag
 const setupRace0=setupRace;
 setupRace=function(){RES.finalize();setupRace0.apply(this,arguments);const on=TT.on()&&!TT.prev;document.body.classList.toggle('tt',on);$('ttd').hidden=!on;if(!on)return;
- for(const c of cars)if(c!==player&&c.m&&c.m.g)scene.remove(c.m.g);cars=[player];
+ for(const c of cars)if(c!==player&&c.m&&c.m.g){scene.remove(c.m.g);freeTree(c.m.g);}cars=[player];
  const c=player,i0=wrap(N-Math.round(320/DS)),a=HA[i0],sp=Math.max(25,VT[i0]*.82);
  Object.assign(c,{x:LX[i0],z:LZ[i0],h:a,r:0,steer:0,off:LINE[i0],offT:LINE[i0],i:i0,s:i0*DS,prevS:i0*DS,lap:0,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,v:sp,vl:sp});
  let g=1;while(g<NG&&12500*sp/TOP[g]>11200)g++;c.gear=g;c.rpm=12500*sp/TOP[g];c.T.fill(CMP.tc);
@@ -2756,6 +2761,17 @@ VO.tick=dt=>{if(VO.lineQ&&VO.lineQ.length){const now=VO.lineQ.filter(x=>raceT-x.
  addEventListener('error',ev=>{if(ev&&ev.message&&!/ResizeObserver|Script error/.test(ev.message))show(ev.message+(ev.lineno?' (line '+ev.lineno+')':''));});
  addEventListener('unhandledrejection',ev=>{const r=ev&&ev.reason;const m=r&&(r.message||String(r));if(m&&!/fetch|network|Failed to|peer|Lost connection|NotAllowed/i.test(m))show(m);});
  const x=$('errNote');if(x)x.querySelector('button').onclick=()=>x.hidden=true;}
+
+/* ---------- performance: a lighter main menu, and nothing left behind between races ---------- */
+// every time the grid is rebuilt (a race, a restart, the menu, a livery or class change) the old cars' GPU memory is freed
+{const cc0=clearCars;clearCars=function(){for(const c of cars)if(c&&c.m&&c.m.g){try{freeTree(c.m.g);}catch(e){}}PERF.shadow=true;return cc0.apply(this,arguments);};}
+// the scene behind the menu: drawn at a lower resolution and 30 times a second, with shadows refreshed once a second
+// (nothing moves there but the camera); the garage and racing keep full quality
+const PERF=window.PERF={base:renderer.getPixelRatio(),low:null,last:0,sh:0,shadow:true,
+ skip(now){const menu=state==='menu'&&!(window.GARAGE&&GARAGE.on)&&!(window.AUTO&&AUTO.on);
+  if(menu!==this.low){this.low=menu;renderer.setPixelRatio(this.base*(menu?.62:1));resize();renderer.shadowMap.autoUpdate=!menu;this.shadow=true;}
+  if(!menu)return false;if(now-this.last<31)return true;this.last=now;
+  if(this.shadow||now-this.sh>1000){renderer.shadowMap.needsUpdate=true;this.sh=now;this.shadow=false;}return false;}};
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();
