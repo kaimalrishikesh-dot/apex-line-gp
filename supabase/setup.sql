@@ -37,8 +37,15 @@ create table if not exists public.laps (
   livery      smallint,
   created_at  timestamptz not null default now()
 );
-create index if not exists laps_board on public.laps (track, wet, lap_ms);
-create index if not exists laps_player on public.laps (player_id, track, wet);
+-- car class: 0 single-seater, 1 Le Mans prototype, 2 GT (added after the first version, so it is added here if missing)
+alter table public.laps add column if not exists car smallint not null default 0;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'laps_car_check') then
+    alter table public.laps add constraint laps_car_check check (car between 0 and 7);
+  end if;
+end $$;
+create index if not exists laps_board_v2 on public.laps (car, track, wet, lap_ms);
+create index if not exists laps_player_v2 on public.laps (player_id, car, track, wet);
 
 create table if not exists public.login_fails (
   username    text primary key,
@@ -151,27 +158,29 @@ begin
 end $$;
 
 -- ---------- leaderboards ----------
+drop function if exists public.post_lap(text, int, boolean, boolean, int, int, int);
 create or replace function public.post_lap(p_token text, p_track int, p_wet boolean, p_assists boolean,
-                                           p_lap_ms int, p_tyre int default null, p_livery int default null) returns json
+                                           p_lap_ms int, p_tyre int default null, p_livery int default null, p_car int default 0) returns json
 language plpgsql security definer set search_path = public, extensions
 as $$
 declare pid uuid := _player(p_token); prev int; rk int;
 begin
   if (select count(*) from laps where player_id = pid and created_at > now() - interval '1 hour') >= 120 then
     raise exception 'Too many laps posted. Try again later.'; end if;
-  select min(lap_ms) into prev from laps where player_id = pid and track = p_track and wet = p_wet and assists = p_assists;
+  select min(lap_ms) into prev from laps where player_id = pid and car = p_car and track = p_track and wet = p_wet and assists = p_assists;
   if prev is null or p_lap_ms < prev then
-    insert into laps (player_id, track, wet, assists, lap_ms, tyre, livery)
-    values (pid, p_track, p_wet, p_assists, p_lap_ms, p_tyre, p_livery);
+    insert into laps (player_id, car, track, wet, assists, lap_ms, tyre, livery)
+    values (pid, p_car, p_track, p_wet, p_assists, p_lap_ms, p_tyre, p_livery);
   end if;
   select 1 + count(*) into rk from (
-    select player_id, min(lap_ms) b from laps where track = p_track and wet = p_wet group by player_id) t
+    select player_id, min(lap_ms) b from laps where car = p_car and track = p_track and wet = p_wet group by player_id) t
    where t.b < least(p_lap_ms, coalesce(prev, p_lap_ms)) and t.player_id <> pid;
   return json_build_object('rank', rk, 'best', least(p_lap_ms, coalesce(prev, p_lap_ms)), 'improved', prev is null or p_lap_ms < prev);
 end $$;
 
+drop function if exists public.leaderboard(int, boolean, boolean, int, text);
 create or replace function public.leaderboard(p_track int, p_wet boolean, p_no_assists boolean default false,
-                                              p_limit int default 50, p_token text default null)
+                                              p_limit int default 50, p_token text default null, p_car int default 0)
 returns table (rank int, username text, lap_ms int, assists boolean, tyre smallint, livery smallint, set_at timestamptz, me boolean)
 language plpgsql security definer set search_path = public, extensions
 as $$
@@ -184,7 +193,7 @@ begin
   with best as (
     select distinct on (l.player_id) l.player_id, l.lap_ms, l.assists, l.tyre, l.livery, l.created_at
       from laps l
-     where l.track = p_track and l.wet = p_wet and (not p_no_assists or not l.assists)
+     where l.car = p_car and l.track = p_track and l.wet = p_wet and (not p_no_assists or not l.assists)
      order by l.player_id, l.lap_ms, l.created_at),
   ranked as (
     select (row_number() over (order by b.lap_ms, b.created_at))::int rk, b.* from best b)
@@ -198,7 +207,7 @@ end $$;
 revoke execute on function public._hash(text), public._player(text), public._session(uuid) from public, anon, authenticated;
 revoke execute on function public.sign_up(text, text), public.sign_in(text, text), public.sign_out(text),
   public.delete_account(text, text), public.get_progress(text), public.save_progress(text, jsonb),
-  public.post_lap(text, int, boolean, boolean, int, int, int), public.leaderboard(int, boolean, boolean, int, text) from public;
+  public.post_lap(text, int, boolean, boolean, int, int, int, int), public.leaderboard(int, boolean, boolean, int, text, int) from public;
 grant execute on function public.sign_up(text, text), public.sign_in(text, text), public.sign_out(text),
   public.delete_account(text, text), public.get_progress(text), public.save_progress(text, jsonb),
-  public.post_lap(text, int, boolean, boolean, int, int, int), public.leaderboard(int, boolean, boolean, int, text) to anon, authenticated;
+  public.post_lap(text, int, boolean, boolean, int, int, int, int), public.leaderboard(int, boolean, boolean, int, text, int) to anon, authenticated;

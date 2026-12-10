@@ -43,6 +43,18 @@ Everything is one self-contained HTML file. It loads three.js (r128) and its exa
 
 The **Leaderboards** tab shows your own best laps on every circuit (dry and wet) and your career stats, kept on your device. Players can create an account (username and password) to save their progress across devices and put their best laps on the world leaderboard. Accounts and the world board use a free [Supabase](https://supabase.com) database; `supabase/setup.sql` creates everything it needs, and the game talks to it only through those functions.
 
+## Car classes
+
+Pick a class on the **Car** tab; the whole grid races in it, and each class has its own leaderboards.
+
+| Class | Power | Weight | Top speed | Character |
+|---|---|---|---|---|
+| Single-seater | 1020 hp | 798 kg | 349 km/h | Open wheels, huge downforce, DRS |
+| Le Mans prototype | 700 hp | 1040 kg | 331 km/h | Closed cockpit, 7 gears, hybrid V8 sound |
+| GT | 550 hp | 1300 kg | 288 km/h | Road-car shape, 6 gears, little downforce, V8 rumble; best with the driver aids on |
+
+In online races everyone uses the host's class.
+
 ## AI test driver
 
 An AI that drives the player's own car (the same physics, no shortcuts) learned Valle Verde by trial and error: it tests a change to its braking or cornering in one part of the lap, keeps the change only if the whole lap gets quicker without breaking track limits, and repeats, about 40,000 test laps in all. Its record, 0:53.058 (soft tyres, high-downforce wing), is on the Valle Verde leaderboard. **Watch it drive** shows it lapping live; **Race its ghost** puts a see-through car on track that replays its record lap, with a live gap to it.
