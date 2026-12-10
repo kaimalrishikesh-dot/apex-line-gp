@@ -2395,6 +2395,13 @@ const GARAGE=window.GARAGE={on:false,cls:0,liv:0,yaw:.7,pitch:.16,dist:7.2,drag:
   document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.cards button');document.querySelectorAll('.cards button.tilt').forEach(x=>{if(x!==b){x.classList.remove('tilt');x.style.transform='';}});
    if(!b)return;const r=b.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
    b.classList.add('tilt');b.style.transform=`perspective(700px) rotateY(${(px*12).toFixed(2)}deg) rotateX(${(-py*10).toFixed(2)}deg) translateZ(14px)`;},{passive:true});}}
+/* ---------- after a reload (changing class, circuit, weather or graphics) come back to the same tab and spot ---------- */
+{const sh=()=>$('menu');
+ addEventListener('pagehide',()=>{try{const b=document.querySelector('.tabs [role=tab][aria-selected="true"]'),s=sh();
+  if(b&&!$('menu').hidden)sessionStorage.setItem('apexTab',JSON.stringify({t:b.dataset.t,y:s?s.scrollTop:0,at:Date.now()}));}catch(e){}});
+ try{const v=JSON.parse(sessionStorage.getItem('apexTab')||'null');sessionStorage.removeItem('apexTab');
+  if(v&&Date.now()-v.at<60000){const b=document.querySelector('.tabs [data-t="'+v.t+'"]');
+   if(b){b.click();requestAnimationFrame(()=>{const s=sh();if(s)s.scrollTop=v.y;setTimeout(()=>{const s2=sh();if(s2&&Math.abs(s2.scrollTop-v.y)>4)s2.scrollTop=v.y;},400);});}}}catch(e){}}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();
