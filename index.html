@@ -14,9 +14,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 
-<script>window.APEX_BUILD="2026.12.10.1518";</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script>window.APEX_BUILD="2026.12.20.1631";</script>
+<link rel="preload" href="fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/apex-libs-r128.js?v=r128a" as="script">
+<style>@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}</style>
 <style>
 /* VOICE: a broadcast-grade race weekend — calm, precise, fast.
    IDEA: a TV race feed with a steering-wheel dash and timing tower.
@@ -467,13 +468,6 @@ body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none
 <div id="pause" class="ov" hidden><div class="panel box"><h2>Paused</h2><div class="opts"><button id="resume">Resume</button><button id="restart">Restart race</button><button id="tomenu">Main menu</button></div></div></div>
 <div id="results" class="ov" hidden><div class="panel box"><h2 id="rtitle">Race result</h2><table id="rtable"></table><div id="rLB" class="rlb"></div><div class="opts"><button id="again">Race again</button><button id="menu2">Main menu</button></div></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Sky.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <div id="auth" class="ov authov" hidden><form class="panel box authbox" id="authF" autocomplete="on">
   <h2 id="authT">Sign in</h2><p class="nnote" id="authSub">Save your records, career and settings, and put your laps on the world leaderboard.</p>
   <div class="opts seg authtabs"><button type="button" data-m="in" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">Create account</button></div>
@@ -489,7 +483,8 @@ body:has(#results:not([hidden])) #vo,#vo.top{bottom:auto;top:14px;animation:none
    <div class="nrow gact"><button id="gPick" class="ncta">Race this car</button><button id="gBack">Back</button></div></div>
 </div>
 <div id="music" aria-label="Spotify player"><iframe id="mFrame" title="Spotify player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><button id="mHide" aria-label="Hide music player">×</button></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="lib/apex-libs-r128.js?v=r128a"></script>
+<script>if(!(window.THREE&&THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.Sky))document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Sky.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"><\/script>')</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2776,6 +2771,10 @@ const PERF=window.PERF={base:renderer.getPixelRatio(),low:null,last:0,sh:0,shado
   if(menu!==this.low){this.low=menu;renderer.setPixelRatio(this.base*(menu?.62:1));resize();renderer.shadowMap.autoUpdate=!menu;this.shadow=true;}
   if(!menu)return false;if(now-this.last<31)return true;this.last=now;
   if(this.shadow||now-this.sh>1000){renderer.shadowMap.needsUpdate=true;this.sh=now;this.shadow=false;}return false;}};
+// shaders: on the website skip three.js's per-shader error check (it makes the browser finish each shader before starting
+// the next), and prepare every material in one go now, so the graphics driver can compile them side by side
+if(location.protocol!=='file:'&&!/[?&]debug/.test(location.search))renderer.debug.checkShaderErrors=false;
+try{renderer.getContext().getExtension('KHR_parallel_shader_compile');renderer.compile(scene,camera);}catch(e){}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();

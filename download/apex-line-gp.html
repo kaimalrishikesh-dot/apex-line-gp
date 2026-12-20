@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Apex Line GP</title>
-<script>window.APEX_BUILD="2026.12.10.1518";</script>
+<script>window.APEX_BUILD="2026.12.20.1631";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -3900,6 +3900,10 @@ const PERF=window.PERF={base:renderer.getPixelRatio(),low:null,last:0,sh:0,shado
   if(menu!==this.low){this.low=menu;renderer.setPixelRatio(this.base*(menu?.62:1));resize();renderer.shadowMap.autoUpdate=!menu;this.shadow=true;}
   if(!menu)return false;if(now-this.last<31)return true;this.last=now;
   if(this.shadow||now-this.sh>1000){renderer.shadowMap.needsUpdate=true;this.sh=now;this.shadow=false;}return false;}};
+// shaders: on the website skip three.js's per-shader error check (it makes the browser finish each shader before starting
+// the next), and prepare every material in one go now, so the graphics driver can compile them side by side
+if(location.protocol!=='file:'&&!/[?&]debug/.test(location.search))renderer.debug.checkShaderErrors=false;
+try{renderer.getContext().getExtension('KHR_parallel_shader_compile');renderer.compile(scene,camera);}catch(e){}
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();

@@ -95,3 +95,9 @@ The offline download bundles [three.js](https://github.com/mrdoob/three.js) r128
 ## Credits
 
 Steering assist and chase camera behaviour were inspired by [LibreCorsa](https://librecorsa.org). Apex Line GP is a separate game, not made or endorsed by LibreCorsa, and contains none of its code or assets. All team names, sponsors and circuits are fictional.
+
+
+## Third-party code and fonts
+
+- [three.js](https://threejs.org) r128 and its example add-ons (MIT licence), bundled in `lib/apex-libs-r128.js` so the game loads from this site; licence in `lib/three-LICENSE.txt`.
+- Barlow Condensed and Inter fonts (SIL Open Font License 1.1), in `fonts/`; licence in `fonts/OFL.txt`.
