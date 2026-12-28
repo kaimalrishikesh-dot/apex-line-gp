@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Apex Line GP</title>
-<script>window.APEX_BUILD="2026.12.28.1327";</script>
+<script>window.APEX_BUILD="2026.12.28.1350";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -538,6 +538,7 @@ tr.me td{background:linear-gradient(90deg,rgba(255,45,45,.3),rgba(255,45,45,.14)
     </section>
     <section class="tabp" data-t="display" role="tabpanel">
       <div class="field"><span class="lbl">Graphics <i>reloads the page</i></span><div class="opts seg" id="gfx"></div></div>
+      <div class="field"><span class="lbl">Reflections <i>the cars, kerbs and lights mirrored in the track; strongest in the wet (High and Ultra)</i></span><div class="opts seg" id="refl"></div></div>
       <div class="field"><span class="lbl">3D view <i>press V during a race to switch</i></span><div class="opts seg" id="s3d"></div></div>
       <div class="field"><span class="lbl">Play anywhere</span><div class="opts"><button id="dl">Download game (plays offline)</button><button id="inst" hidden>Install as app</button></div><p id="dlnote" class="note"></p></div>
       <p class="note" id="ver" style="opacity:.55;font-size:12px;margin-top:4px"></p>
@@ -3456,7 +3457,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)
  if(!$('results').hidden&&(now|0)%30<17)renderResults();
  updWeather(dt,now);carFX(dt);
  if(window.PERF&&PERF.skip(now)){}
- else if(opt.s3d)render3D();
+ else if((window.REFL&&REFL.update(),opt.s3d))render3D();
  else if(composer){const p=player,sv=(p&&state!=='menu'&&onboard(curCam))?Math.max(0,Math.min(1,(Math.abs(p.vl)*3.6-120)/210)):0,U=finalPass.uniforms;U.uSpeed.value+=(sv*.8-U.uSpeed.value)*.1;U.uTime.value=now*.001;
   const s=sunV.copy(camera.position).addScaledVector(sunDir,1000).project(camera),fw=camera.getWorldDirection(tmpV).dot(sunDir);
   U.uSun.value.set(s.x*.5+.5,s.y*.5+.5,fw>0&&(window.DYN&&DYN.on?DYN.flare:wx.sunI>1)&&Math.abs(s.x)<1.3&&Math.abs(s.y)<1.3?Math.min(1,fw*1.4)*Math.max(0,1-Math.max(0,Math.abs(s.x)-1)*3)*Math.max(0,1-Math.max(0,Math.abs(s.y)-1)*3)*.9:0);
@@ -3470,7 +3471,7 @@ addEventListener('resize',resize);resize();
 /* ---------- menus ---------- */
 function opts(id,list,key,label){const el=$(id);el.innerHTML=list.map((x,i)=>`<button aria-pressed="${opt[key]===(x.v??i)}" data-i="${i}" ${x.sw&&!x.html?'class="sw" aria-label="'+x.n+'"':''}>${x.html||(x.sw?'<span style="background:#'+x.c.toString(16).padStart(6,'0')+'"></span>':x.n)}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=list[+b.dataset.i];opt[key]=x.v??+b.dataset.i;try{localStorage.setItem('apexline',JSON.stringify(opt));}catch(er){}opts(id,list,key);if(key==='trk'||key==='wx'||key==='gfx'||key==='car'){document.body.insertAdjacentHTML('beforeend','<div id="load">Loading…</div>');location.hash='t'+opt.trk+'-w'+opt.wx+'-g'+opt.gfx;setTimeout(()=>location.reload(),30);}else if(key==='liv'||key==='tyre'||key==='wing')previewCar();};}
-opts('liv',LIVERIES.map(l=>({...l,sw:1})),'liv');opts('laps',[1,3,5,10].map(v=>({n:v+(v>1?' laps':' lap'),v})),'laps');opts('diff',DIFF,'diff');opts('trk',TRACKS,'trk');opts('wx',WX,'wx');opts('gfx',GFX,'gfx');opts('tyre',COMP,'tyre');opts('steer',STEER,'steer');opts('rules',[{n:'Flags and penalties on',v:1},{n:'Off',v:0}],'rules');opts('incs',[{n:'No incidents',v:0},{n:'Realistic incidents',v:1},{n:'Frequent incidents',v:2}],'inc');opts('starts',[{n:'Assisted start',v:0},{n:'Manual start',v:1}],'start');opts('s3d',S3D,'s3d');opts('wing',WING,'wing');opts('line',[{n:'Off',v:0},{n:'Braking zones',v:1},{n:'Full line',v:2}],'line');
+opts('liv',LIVERIES.map(l=>({...l,sw:1})),'liv');opts('laps',[1,3,5,10].map(v=>({n:v+(v>1?' laps':' lap'),v})),'laps');opts('diff',DIFF,'diff');opts('trk',TRACKS,'trk');opts('wx',WX,'wx');opts('gfx',GFX,'gfx');if(opt.refl==null)opt.refl=1;opts('refl',[{n:'On',v:1},{n:'Off',v:0}],'refl');opts('tyre',COMP,'tyre');opts('steer',STEER,'steer');opts('rules',[{n:'Flags and penalties on',v:1},{n:'Off',v:0}],'rules');opts('incs',[{n:'No incidents',v:0},{n:'Realistic incidents',v:1},{n:'Frequent incidents',v:2}],'inc');opts('starts',[{n:'Assisted start',v:0},{n:'Manual start',v:1}],'start');opts('s3d',S3D,'s3d');opts('wing',WING,'wing');opts('line',[{n:'Off',v:0},{n:'Braking zones',v:1},{n:'Full line',v:2}],'line');
 function previewCar(){setupRace();state='menu';$('lights').hidden=true;}
 function showMenu(){if(window.AUTO&&AUTO.stopWatch)AUTO.stopWatch();if(window.NET&&NET.leftRace)NET.leftRace();updSummary();paused=false;$('pause').hidden=$('results').hidden=true;$('hud').hidden=true;$('menu').hidden=false;camInit=false;previewCar();if(ac)updAudio(0);}
 function startRace(){if(window.NET&&NET.on&&!NET.allowSetup&&NET.onStart())return;$('hint').textContent='C camera · F DRS · L line · P pause'+(opt.auto?'':' · Z/X shift');initAudio();if(ac&&ac.state==='suspended')ac.resume();$('menu').hidden=true;$('results').hidden=true;$('hud').hidden=false;camInit=false;setupRace();}
@@ -4421,6 +4422,48 @@ const PERF=window.PERF={base:renderer.getPixelRatio(),low:null,last:0,sh:0,shado
   if(menu!==this.low){this.low=menu;renderer.setPixelRatio(this.base*(menu?.62:1));resize();renderer.shadowMap.autoUpdate=!menu;this.shadow=true;}
   if(!menu)return false;if(now-this.last<31)return true;this.last=now;
   if(this.shadow||now-this.sh>1000){renderer.shadowMap.needsUpdate=true;this.sh=now;this.shadow=false;}return false;}};
+/* ---------- planar reflections: a mirrored camera under the road draws the scene into a smaller image each frame,
+   which the track and run-off blend in by viewing angle — a faint sheen in the dry, a rippled mirror in the wet ----------
+   The road isn't flat, so the mirror plane sits at the road height under your car, and the reflection fades with distance
+   and wherever the road rises or falls away from that height. Off on Performance graphics, and switchable on the Display tab. */
+const REFL=window.REFL=(()=>{const R={on:opt.gfx>0,k:1,update(){}};if(!R.on)return R;if(opt.refl==null)opt.refl=1;
+ const sc=opt.gfx>1?.5:.33,rt=new THREE.WebGLRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});rt.texture.generateMipmaps=false;
+ const mc=new THREE.PerspectiveCamera(),TM=new THREE.Matrix4(),UR=new THREE.Vector4(0,0,0,wx.wet?1:0),sz=new THREE.Vector2();
+ const n=new THREE.Vector3(0,1,0),rp=new THREE.Vector3(),cp=new THREE.Vector3(),rot=new THREE.Matrix4(),look=new THREE.Vector3(),view=new THREE.Vector3(),target=new THREE.Vector3(),q=new THREE.Vector4(),plane=new THREE.Plane(),clip=new THREE.Vector4();
+ const mats=[];
+ // the receiving surfaces: dry and wet strength
+ R.add=(mat,dry,wet)=>{const ob0=mat.onBeforeCompile;mats.push(mat);mat.onBeforeCompile=(sh,r)=>{if(ob0)ob0.call(mat,sh,r);
+  sh.uniforms.tRefl={value:rt.texture};sh.uniforms.uReflM={value:TM};sh.uniforms.uRefl={value:UR};sh.uniforms.uRA={value:new THREE.Vector2(dry,wet)};
+  sh.vertexShader='uniform mat4 uReflM;\nvarying vec4 vRefl;varying vec3 vRw;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vRw=(modelMatrix*vec4(transformed,1.)).xyz;vRefl=uReflM*vec4(vRw,1.);');
+  sh.fragmentShader='uniform sampler2D tRefl;uniform vec4 uRefl;uniform vec2 uRA;varying vec4 vRefl;varying vec3 vRw;\n'+sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+  `if(uRefl.x>0.){float rndv=clamp(dot(normal,normalize(vViewPosition)),0.,1.),rfr=.04+.96*pow(1.-rndv,5.);
+    vec2 rip=vec2(sin(vRw.x*2.3+vRw.z*.7+uRefl.z*5.)+sin(vRw.z*3.1-uRefl.z*4.),cos(vRw.z*2.6+uRefl.z*4.6)+cos(vRw.x*1.9+uRefl.z*3.))*.0035*uRefl.w;
+    vec2 ruv=vRefl.xy/vRefl.w+normal.xy*mix(.03,.012,uRefl.w)+rip;vec3 rc=texture2D(tRefl,clamp(ruv,.001,.999)).rgb;
+    float rfd=(1.-smoothstep(1.2,6.,abs(vRw.y-uRefl.y)))*(1.-smoothstep(80.,210.,length(cameraPosition-vRw)));
+    float ramt=clamp(rfr*mix(uRA.x,uRA.y,uRefl.w)*mix(.45,1.,1.-clamp(roughnessFactor,0.,1.))*rfd*uRefl.x,0.,.92);
+    outgoingLight=mix(outgoingLight,rc,ramt);}
+  gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);};mat.needsUpdate=true;};
+ R.add(trackMat,.5,2.3);if(typeof runM!=='undefined')R.add(runM,.3,1.8);
+ R.update=()=>{if(!opt.refl||state==='menu'&&window.GARAGE&&!GARAGE.on&&false){UR.x=0;return;}
+  if(!opt.refl){UR.x=0;return;}
+  renderer.getDrawingBufferSize(sz);const w=Math.max(2,Math.round(sz.x*sc)),h=Math.max(2,Math.round(sz.y*sc));if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
+  const p=player;const hy=p&&p.m?Yat(p.i,p.off||0)+.02:camera.position.y-1.3;UR.y=hy;UR.z=performance.now()*.001;
+  cp.setFromMatrixPosition(camera.matrixWorld);rp.set(cp.x,hy,cp.z);view.subVectors(rp,cp);if(view.dot(n)>0){UR.x=0;return;}
+  view.reflect(n).negate().add(rp);rot.extractRotation(camera.matrixWorld);look.set(0,0,-1).applyMatrix4(rot).add(cp);
+  target.subVectors(rp,look).reflect(n).negate().add(rp);
+  mc.position.copy(view);mc.up.set(0,1,0).applyMatrix4(rot).reflect(n);mc.lookAt(target);mc.far=camera.far;mc.near=camera.near;mc.updateMatrixWorld();mc.projectionMatrix.copy(camera.projectionMatrix);
+  TM.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);TM.multiply(mc.projectionMatrix);TM.multiply(mc.matrixWorldInverse);
+  // oblique near plane: nothing below the road gets into the mirror
+  plane.setFromNormalAndCoplanarPoint(n,rp);plane.applyMatrix4(mc.matrixWorldInverse);clip.set(plane.normal.x,plane.normal.y,plane.normal.z,plane.constant);
+  const pe=mc.projectionMatrix.elements;q.x=(Math.sign(clip.x)+pe[8])/pe[0];q.y=(Math.sign(clip.y)+pe[9])/pe[5];q.z=-1;q.w=(1+pe[10])/pe[14];
+  clip.multiplyScalar(2/clip.dot(q));pe[2]=clip.x;pe[6]=clip.y;pe[10]=clip.z+1-.003;pe[14]=clip.w;
+  // draw: the mirroring surfaces themselves stay out, and the shadow map is reused
+  const vis=mats.map(m=>m.visible),au=renderer.shadowMap.autoUpdate,nu=renderer.shadowMap.needsUpdate,stars=scene.fog;
+  mats.forEach(m=>m.visible=false);renderer.shadowMap.autoUpdate=false;
+  const prev=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,mc);renderer.setRenderTarget(prev);
+  mats.forEach((m,k)=>m.visible=vis[k]);renderer.shadowMap.autoUpdate=au;renderer.shadowMap.needsUpdate=nu;UR.x=R.k;};
+ return R;})();
+
 // shaders: skip three.js's per-shader error check (it makes the browser finish each shader before starting the next),
 // and prepare every material in one go now, so the graphics driver can compile them side by side
 if(location.protocol!=='file:'&&!/[?&]debug/.test(location.search))renderer.debug.checkShaderErrors=false;
