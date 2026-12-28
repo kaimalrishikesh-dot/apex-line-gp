@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Apex Line GP</title>
-<script>window.APEX_BUILD="2026.12.27.0800";</script>
+<script>window.APEX_BUILD="2026.12.28.0459";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -1742,7 +1742,9 @@ const WX=[
  {n:'Clear',elev:34,az:215,turb:2.2,ray:1.2,sunI:3.6,sunC:0xfff0d8,hemi:.17,fog:0xbccddb,fn:700,ff:5200,exp:.5,wet:0,cl:.3},
  {n:'Golden hour',elev:6,az:255,turb:4.5,ray:2.4,sunI:2.8,sunC:0xffb36b,hemi:.22,fog:0xd9b08c,fn:500,ff:4600,exp:.46,wet:0,cl:.4},
  {n:'Overcast',elev:38,az:205,turb:14,ray:3,sunI:.75,sunC:0xe8ecf0,hemi:1.0,fog:0xa9b2ba,fn:250,ff:2300,exp:.62,wet:0,cl:1},
- {n:'Rain',elev:32,az:205,turb:18,ray:3.6,sunI:.35,sunC:0xdfe5ea,hemi:.95,fog:0x8b949b,fn:90,ff:1250,exp:.6,wet:1,cl:1}];
+ {n:'Rain',elev:32,az:205,turb:18,ray:3.6,sunI:.35,sunC:0xdfe5ea,hemi:.95,fog:0x8b949b,fn:90,ff:1250,exp:.6,wet:1,cl:1},
+ {n:'Night',night:1,elev:-14,az:215,turb:2,ray:.8,sunI:2.4,sunC:0xf2f0ff,hemi:.29,fog:0x0e121b,fn:300,ff:2600,exp:.64,wet:0,cl:.25},
+ {n:'Day to night',dyn:1,elev:32,az:225,turb:2.2,ray:1.2,sunI:3.6,sunC:0xfff0d8,hemi:.17,fog:0xbccddb,fn:700,ff:5200,exp:.5,wet:0,cl:.35}];
 const wx=WX[opt.wx]||WX[0];
 const GFX=[{n:'Performance',pr:1,sh:0,post:0},{n:'High',pr:1.5,sh:2048,post:1},{n:'Ultra',pr:2,sh:4096,post:1}];
 const gq=GFX[opt.gfx]||GFX[1];
@@ -2483,7 +2485,7 @@ window.W3D=W3D;
     #include <tonemapping_fragment>
     #include <encodings_fragment>
    }`});
- const dome=new THREE.Mesh(new THREE.SphereGeometry(5200,48,16,0,Math.PI*2,0,Math.PI*.5),cm);dome.position.set(CX,0,CZ);dome.renderOrder=-1;dome.frustumCulled=false;scene.add(dome);}
+ window.__clouds=cm;const dome=new THREE.Mesh(new THREE.SphereGeometry(5200,48,16,0,Math.PI*2,0,Math.PI*.5),cm);dome.position.set(CX,0,CZ);dome.renderOrder=-1;dome.frustumCulled=false;scene.add(dome);}
 const radialTex=(inner,a0)=>{const t=ctex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(0,0,0,${a0})`);gr.addColorStop(inner,`rgba(0,0,0,${a0*.7})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},false);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.keep=true;return t;};
 
 // soft contact shadow under every car (it grounds them even where the sun's shadow falls away from the camera)
@@ -3317,7 +3319,7 @@ function updCamera(dt){
  // near clip: tiny only where the camera sits on the car; far cameras need it larger so cars keep depth precision against the road
  {const nr=(m===2||m===3||m===4)?.1:(m===0||m===1)?.4:1.2;if(camera.near!==nr){camera.near=nr;camera.updateProjectionMatrix();}}
  if(Math.abs(camera.fov-fov)>.01){camera.fov+=(fov-camera.fov)*Math.min(1,dt*fovRate);camera.updateProjectionMatrix();updPointScale();}
- if(window.W3D)W3D.tick(dt);if(window.TT)TT.tick(dt);if(window.VO)VO.tick(dt);
+ if(window.W3D)W3D.tick(dt);if(window.DYN)DYN.tick(dt);if(window.TT)TT.tick(dt);if(window.VO)VO.tick(dt);
  if(sky)sky.position.copy(camera.position);
  sun.target.position.set(p.x+fx*20,py,p.z+fz*20);sun.position.copy(sun.target.position).addScaledVector(sunDir,250);}
 function updPointScale(){pMat.uniforms.sc.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));}
@@ -3404,7 +3406,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)
  else if(opt.s3d)render3D();
  else if(composer){const p=player,sv=(p&&state!=='menu'&&onboard(curCam))?Math.max(0,Math.min(1,(Math.abs(p.vl)*3.6-120)/210)):0,U=finalPass.uniforms;U.uSpeed.value+=(sv*.8-U.uSpeed.value)*.1;U.uTime.value=now*.001;
   const s=sunV.copy(camera.position).addScaledVector(sunDir,1000).project(camera),fw=camera.getWorldDirection(tmpV).dot(sunDir);
-  U.uSun.value.set(s.x*.5+.5,s.y*.5+.5,fw>0&&wx.sunI>1&&Math.abs(s.x)<1.3&&Math.abs(s.y)<1.3?Math.min(1,fw*1.4)*Math.max(0,1-Math.max(0,Math.abs(s.x)-1)*3)*Math.max(0,1-Math.max(0,Math.abs(s.y)-1)*3)*.9:0);
+  U.uSun.value.set(s.x*.5+.5,s.y*.5+.5,fw>0&&(window.DYN&&DYN.on?DYN.flare:wx.sunI>1)&&Math.abs(s.x)<1.3&&Math.abs(s.y)<1.3?Math.min(1,fw*1.4)*Math.max(0,1-Math.max(0,Math.abs(s.x)-1)*3)*Math.max(0,1-Math.max(0,Math.abs(s.y)-1)*3)*.9:0);
   composer.render();}else renderer.render(scene,camera);}
 const sunV=new THREE.Vector3(),tmpV=new THREE.Vector3();
 
@@ -3468,7 +3470,8 @@ $('start').onclick=startRace;$('resume').onclick=()=>setPause(false);$('restart'
   `<defs><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a4d"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs><path d="M72 56a28 28 0 0 1 56 0z" fill="url(#gh)"/><line x1="52" y1="57" x2="148" y2="57" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round"/><line x1="66" y1="66" x2="134" y2="66" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/>`,
   cloud(64,48,'#9aa5b1')+cloud(84,40,'#dfe5ea'),
   cloud(76,34,'#c9d1d8')+[0,1,2,3].map(k=>`<line x1="${84+k*10}" y1="${52}" x2="${79+k*10}" y2="${64}" stroke="#4dd0ff" stroke-width="3" stroke-linecap="round"/>`).join('')];
- const WXD=['Dry and sunny','Low sun, long shadows','Flat light, dry track','Wet track, low grip'];
+ WXI.push(`<path d="M108 20a22 22 0 1 0 22 30 18 18 0 1 1-22-30z" fill="#e8ecff"/><circle cx="60" cy="18" r="1.6" fill="#cfd8ff"/><circle cx="74" cy="30" r="1.6" fill="#cfd8ff"/><circle cx="56" cy="42" r="1.6" fill="#cfd8ff"/><circle cx="146" cy="22" r="1.6" fill="#cfd8ff"/><circle cx="150" cy="48" r="1.6" fill="#cfd8ff"/><circle cx="136" cy="60" r="1.6" fill="#cfd8ff"/><line x1="40" y1="70" x2="40" y2="30" stroke="#8a9096" stroke-width="3"/><rect x="31" y="24" width="18" height="9" rx="1.5" fill="#fff6dc"/>`,`<defs><linearGradient id="dn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb35c"/><stop offset=".55" stop-color="#ff7a4a"/><stop offset="1" stop-color="#3a4a80"/></linearGradient></defs><path d="M60 58a26 26 0 0 1 52 0z" fill="url(#dn)"/><path d="M138 22a14 14 0 1 0 14 19 11 11 0 1 1-14-19z" fill="#e8ecff"/><line x1="44" y1="59" x2="156" y2="59" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round"/>`);
+ const WXD=['Dry and sunny','Low sun, long shadows','Flat light, dry track','Wet track, low grip','Floodlit circuit after dark','The sun sets as you race'];
  WX.forEach((w,k)=>{w.html=`<svg viewBox="0 0 200 78" aria-hidden="true">${WXI[k]}</svg>${w.n}<small>${WXD[k]}</small>`;});
  COMP.forEach(c=>{c.html=`<svg viewBox="0 0 120 54" aria-hidden="true"><circle cx="60" cy="27" r="24" fill="#16181b"/><circle cx="60" cy="27" r="18" fill="none" stroke="${c.col}" stroke-width="4"/><circle cx="60" cy="27" r="9" fill="#2b2d31"/></svg>${c.n}<small>${c.inter?'For a wet track':c.n==='Soft'?'Most grip, short life':c.n==='Hard'?'Least grip, long life':'All-rounder'}</small>`;});
  const carSVG=(c,a,t)=>`<svg viewBox="0 0 120 54" aria-hidden="true"><g transform="rotate(-90 60 27)"><rect x="52" y="-12" width="16" height="78" rx="7" fill="${H(c)}"/><rect x="55.5" y="-12" width="9" height="78" fill="${H(t===undefined?a:t)}"/><rect x="57" y="-12" width="6" height="78" fill="${H(a)}"/><rect x="38" y="-14" width="44" height="7" rx="2" fill="${H(a)}"/><rect x="40" y="58" width="40" height="7" rx="2" fill="#16181b"/><rect x="40" y="2" width="9" height="15" rx="3" fill="#16181b"/><rect x="71" y="2" width="9" height="15" rx="3" fill="#16181b"/><rect x="39" y="40" width="10" height="16" rx="3" fill="#16181b"/><rect x="71" y="40" width="10" height="16" rx="3" fill="#16181b"/><circle cx="60" cy="27" r="4.5" fill="#0a0c10"/></g></svg>`;
@@ -4565,6 +4568,72 @@ try{renderer.getContext().getExtension('KHR_parallel_shader_compile');renderer.c
  $('mode').addEventListener('click',()=>setTimeout(()=>{renderBox();if(window.updSummary)updSummary();
   if(opt.mode===2){const s=cur();if(s&&s.rounds[s.r]!==opt.trk)go(s.rounds[s.r],'Loading round '+(s.r+1)+': '+tName(s.rounds[s.r])+'…');}},0));
  renderBox();if(window.updSummary)updSummary();}
+
+/* ---------- dynamic lighting: the sun moves, the sky, light, fog and reflections follow it, and the circuit is floodlit after dark ----------
+   Weather "Night" is a floodlit night race; "Day to night" starts in afternoon sun and sets during the race (in a time trial it cycles
+   day to night and back every eight minutes). Floodlight towers line the circuit and switch on at dusk, the cars' brake and rain
+   lights glow on the track behind, and closed cars carry headlights. Day races are unchanged. */
+const DYN=window.DYN=(()=>{const D={on:!!(wx.night||wx.dyn),e:wx.elev,f:0,flare:wx.sunI>1,tick(){}};if(!D.on)return D;
+ const C=h=>new THREE.Color(h),sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+ // the look at each sun height: sun strength and colour, sky and ground light, exposure, fog, sky haze, cloud light and shade
+ const K=[{e:40,sI:3.6,sC:C(0xfff0d8),h:.17,hs:C(0xd6e6ff),hg:C(0x4d5a33),x:.5,fog:C(0xbccddb),tu:2.2,ra:1.2,cl:C(0xffffff),cs:C(0xccd6e6)},
+  {e:12,sI:3.2,sC:C(0xffe2b8),h:.19,hs:C(0xd6e0f2),hg:C(0x4d5a33),x:.48,fog:C(0xcdbfa8),tu:3.2,ra:1.8,cl:C(0xfff2e0),cs:C(0xb8b8c4)},
+  {e:4,sI:2.6,sC:C(0xffa964),h:.22,hs:C(0xd9c6b8),hg:C(0x4a4a30),x:.46,fog:C(0xd9a37c),tu:4.5,ra:2.4,cl:C(0xffd2a8),cs:C(0x9e8484)},
+  {e:-1,sI:.9,sC:C(0xff7a3c),h:.24,hs:C(0x8a7a90),hg:C(0x33301f),x:.52,fog:C(0x7a5d5a),tu:5,ra:2.8,cl:C(0xd88c80),cs:C(0x594d60)},
+  {e:-6,sI:0,sC:C(0xff7a3c),h:.2,hs:C(0x45507a),hg:C(0x1f2418),x:.6,fog:C(0x2a3146),tu:3,ra:1.2,cl:C(0x4c5272),cs:C(0x242638)},
+  {e:-14,sI:0,sC:C(0xff7a3c),h:.13,hs:C(0x2c3858),hg:C(0x14170f),x:.64,fog:C(0x0e121b),tu:2,ra:.8,cl:C(0x1e2130),cs:C(0x0f1119)}];
+ const S={sC:new THREE.Color(),hs:new THREE.Color(),hg:new THREE.Color(),fog:new THREE.Color(),cl:new THREE.Color(),cs:new THREE.Color()};
+ function look(e){let i=0;while(i<K.length-2&&e<K[i+1].e)i++;const a=K[i],b=K[i+1],t=Math.max(0,Math.min(1,(a.e-e)/(a.e-b.e))),r={};
+  for(const k of ['sI','h','x','tu','ra'])r[k]=a[k]+(b[k]-a[k])*t;for(const k in S)r[k]=S[k].copy(a[k]).lerp(b[k],t);return r;}
+ const FLC=C(0xf2f0ff),trueSun=new THREE.Vector3(),low=new THREE.Vector3(),flood=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-64),THREE.MathUtils.degToRad(wx.az+25));
+ const bloom0=bloom?bloom.strength:0;
+ // reflections: the sky is re-baked into the cars' and track's reflections as the light changes
+ const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();if(sky){const s2=new THREE.Sky();s2.scale.setScalar(50);s2.material=sky.material;es.add(s2);}
+ let envT=9,envE=999;const env0=scene.environment;
+ // floodlight towers every ~120 m, alternating sides, each throwing a pool of light on the track
+ const TW=[];{const step=Math.max(20,Math.round(120/DS));let side=1;for(let i=0;i<N-step/2;i+=step){TW.push({i,side,o:side*(wallAt(i,side)+7)});side=-side;}}
+ const poleM=new THREE.MeshStandardMaterial({color:0x8a9096,metalness:.7,roughness:.45}),headM=new THREE.MeshStandardMaterial({color:0x2a2d31,metalness:.5,roughness:.5});
+ const lampM=new THREE.MeshBasicMaterial({color:0x000000,toneMapped:false});
+ const poolT=ctex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},false);poolT.keep=true;
+ const poolM=new THREE.MeshBasicMaterial({map:poolT,color:0xfff3e2,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,...PO(-8,-16)});
+ const n=TW.length,pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.4,24,10).translate(0,12,0),poleM,n),head=new THREE.InstancedMesh(new THREE.BoxGeometry(4.4,2.3,.6),headM,n),
+  lamp=new THREE.InstancedMesh(new THREE.PlaneGeometry(4,1.95).translate(0,0,.31),lampM,n),pool=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),poolM,n);
+ {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(0,0,0,'YXZ'),v=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1);
+  TW.forEach((t,k)=>{const i=t.i,x=PX[i]+SX(i)*t.o,z=PZ[i]+SZ(i)*t.o,y=Yat(i,t.o)-.2,ry=Math.atan2(-t.side*SX(i),-t.side*SZ(i));
+   pole.setMatrixAt(k,m.compose(v.set(x,y,z),q.setFromEuler(e.set(0,ry,0)),sc.set(1,1,1)));
+   const hm=m.compose(v.set(x,y+24.6,z),q.setFromEuler(e.set(.42,ry,0)),sc.set(1,1,1));head.setMatrixAt(k,hm);lamp.setMatrixAt(k,hm);
+   const pc=t.side*2.5;pool.setMatrixAt(k,m.compose(v.set(PX[i]+SX(i)*pc,Yat(i,pc)+.06,PZ[i]+SZ(i)*pc),q.setFromEuler(e.set(0,HA[i],0)),sc.set(36,1,52)));});}
+ pole.castShadow=head.castShadow=true;pole.receiveShadow=head.receiveShadow=true;pool.renderOrder=2;scene.add(pole,head,lamp,pool);
+ // stars, behind the clouds
+ const stars=(()=>{const P=[];for(let k=0;k<1600;k++){const a=Math.random()*Math.PI*2,y=.05+Math.random()*.95,r=Math.sqrt(1-y*y);P.push(Math.cos(a)*r*4500,y*4500,Math.sin(a)*r*4500);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+  const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe6ff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));p.renderOrder=-2;p.frustumCulled=false;scene.add(p);return p;})();
+ // the player's car lights: a red glow behind from the brake and rain lights, and headlights on closed cars
+ const rear=new THREE.PointLight(0xff2a1a,0,10,2),hl=new THREE.SpotLight(0xfff1dc,0,90,.45,.55,1.3);scene.add(rear,hl,hl.target);
+ const lapEst=Math.max(30,LEN/52),tmp=new THREE.Vector3();
+ D.elevAt=()=>{if(wx.night)return -14;const tt=window.TT&&TT.on&&TT.on();
+  if(tt&&(state==='race'||state==='done'))return 9+25*Math.cos(raceT/480*Math.PI*2);
+  if(state!=='race'&&state!=='done')return wx.elev;
+  const T=Math.max(75,opt.laps*lapEst);return wx.elev+(-14-wx.elev)*sm(.03,.97,raceT/T);};
+ D.tick=dt=>{const e=D.elevAt(),f=sm(1,-6,e);D.e=e;D.f=f;D.flare=e>2&&f<.02;
+  const r=look(e),az=THREE.MathUtils.degToRad(wx.az+Math.max(0,32-e)*.9);
+  trueSun.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-e),az);low.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-Math.max(e,3)),az);
+  sunDir.copy(low).lerp(flood,f).normalize();
+  sun.intensity=r.sI*(1-f)+1.45*f;sun.color.copy(r.sC).lerp(FLC,f);
+  hemi.intensity=r.h+.1*f;hemi.color.copy(r.hs);hemi.groundColor.copy(r.hg);
+  renderer.toneMappingExposure=r.x;scene.fog.color.copy(r.fog);scene.fog.near=wx.fn+(140-wx.fn)*f;scene.fog.far=wx.ff+(1150-wx.ff)*f;if(!sky)scene.background&&scene.background.copy(r.fog);
+  if(sky){const u=sky.material.uniforms;u.sunPosition.value.copy(trueSun);u.turbidity.value=r.tu;u.rayleigh.value=r.ra;}
+  if(window.__clouds){const u=__clouds.uniforms;u.uSun.value.copy(trueSun);u.uCol.value.set(r.cl.r,r.cl.g,r.cl.b);u.uShade.value.set(r.cs.r,r.cs.g,r.cs.b);}
+  if(bloom)bloom.strength=bloom0+.22*f;
+  envT+=dt;if(sky&&(envT>2.5&&Math.abs(e-envE)>.6||envE===999)){envT=0;envE=e;try{const nt=pm.fromScene(es,0,.1,1000).texture,old=scene.environment;scene.environment=nt;if(old&&old!==env0)old.dispose();}catch(x){}}
+  // floodlights warm up through dusk, with a slight flicker as each bank strikes
+  const lf=sm(.5,-4,e);lampM.color.setRGB(3.2*lf,3.1*lf,2.8*lf);const lv=lf>0;lamp.visible=lv;poolM.opacity=.42*f;pool.visible=f>.01;
+  stars.material.opacity=sm(-4,-11,e)*.9;stars.position.copy(camera.position);
+  if(player&&player.m&&player.m.g){const g=player.m.g;g.updateMatrixWorld();rear.position.set(0,.45,-2.7).applyMatrix4(g.matrixWorld);
+   const id=(typeof CLS==='function'&&CLS().id)||'ow',closed=id!=='ow'&&id!=='classic',rl=player.m.rl;
+   hl.position.set(0,.72,2.3).applyMatrix4(g.matrixWorld);hl.target.position.set(0,0,32).applyMatrix4(g.matrixWorld);
+   rear.intensity=f*(1.1+(rl&&rl.emissiveIntensity||0)*3.5);hl.intensity=closed?f*5:0;}};
+ return D;})();
 
 const ld=$('load');if(ld)ld.remove();
 showMenu();
