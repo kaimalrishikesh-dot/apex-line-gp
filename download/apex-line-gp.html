@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Apex Line GP</title>
-<script>window.APEX_BUILD="2026.12.29.0411";</script>
+<script>window.APEX_BUILD="2026.12.29.0423";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -540,6 +540,7 @@ tr.me td{background:linear-gradient(90deg,rgba(255,45,45,.3),rgba(255,45,45,.14)
     <section class="tabp" data-t="display" role="tabpanel">
       <div class="field"><span class="lbl">Graphics <i>reloads the page</i></span><div class="opts seg" id="gfx"></div></div>
       <div class="field"><span class="lbl">Reflections <i>the cars, kerbs and lights mirrored in the track; strongest in the wet (High and Ultra)</i></span><div class="opts seg" id="refl"></div></div>
+      <div class="field"><span class="lbl">Motion blur <i>the track and scenery streak past at speed (High and Ultra)</i></span><div class="opts seg" id="mblur"></div></div>
       <div class="field"><span class="lbl">3D view <i>press V during a race to switch</i></span><div class="opts seg" id="s3d"></div></div>
       <div class="field"><span class="lbl">Play anywhere</span><div class="opts"><button id="dl">Download game (plays offline)</button><button id="inst" hidden>Install as app</button></div><p id="dlnote" class="note"></p></div>
       <p class="note" id="ver" style="opacity:.55;font-size:12px;margin-top:4px"></p>
@@ -1888,6 +1889,46 @@ if(gq.post&&THREE.EffectComposer&&THREE.RenderPass&&THREE.ShaderPass&&THREE.Unre
  composer=new THREE.EffectComposer(renderer,rt);composer.addPass(new THREE.RenderPass(scene,camera));
  bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),wx.wet?.22:.3,.5,.88);composer.addPass(bloom);
  finalPass=new THREE.ShaderPass(FinalShader);composer.addPass(finalPass);document.querySelector('.vig').hidden=true;}catch(e){composer=null;}}
+/* ---------- motion blur: every pixel is smeared along the path it moved across the screen since the last frame ----------
+   The depth of each pixel gives its place in the world, last frame's camera says where it was on screen, and the cars near the
+   camera are tracked by their own movement, so your car stays sharp while the road, kerbs and scenery streak past at speed.
+   The blur stands for a fixed shutter time, so it looks the same at any frame rate. */
+window.MBLUR=(function(){if(!composer)return null;
+ const r2=composer.renderTarget2;if(!r2||!composer.renderTarget1)return null;
+ const dt0=new THREE.DepthTexture();dt0.type=THREE.UnsignedIntType;r2.depthTexture=dt0;composer.renderTarget1.depthTexture=null;
+ const NC=4,NS=opt.gfx>=2?10:7,M4=()=>new THREE.Matrix4(),sh={uniforms:{tDiffuse:{value:null},tDepth:{value:dt0},uInvVP:{value:M4()},uPrevVP:{value:M4()},uScale:{value:0},uRes:{value:new THREE.Vector2(1,1)},
+  uNF:{value:new THREE.Vector2(.1,9000)},uCI:{value:[M4(),M4(),M4(),M4()]},uCP:{value:[M4(),M4(),M4(),M4()]},uNc:{value:0},uMax:{value:.045}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform mat4 uInvVP,uPrevVP,uCI[${NC}],uCP[${NC}];uniform float uScale,uMax;uniform vec2 uRes,uNF;uniform int uNc;varying vec2 vUv;
+  float vz(float d){float z=d*2.-1.;return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x));}
+  void main(){vec4 c0=texture2D(tDiffuse,vUv);if(uScale<=0.){gl_FragColor=c0;return;}
+   float d=texture2D(tDepth,vUv).x;vec4 w=uInvVP*vec4(vUv*2.-1.,min(d,.9999995)*2.-1.,1.);w/=w.w;vec4 pw=w;
+   for(int k=0;k<${NC};k++){if(k>=uNc)break;vec4 l=uCI[k]*w;if(abs(l.x)<1.15&&l.y>-.3&&l.y<1.7&&abs(l.z)<2.9){pw=uCP[k]*l;break;}}
+   vec4 pc=uPrevVP*pw;if(pc.w<=.01){gl_FragColor=c0;return;}
+   vec2 v=(vUv-(pc.xy/pc.w*.5+.5))*uScale;float L=length(v);if(L>uMax)v*=uMax/L;
+   if(length(v*uRes)<.75){gl_FragColor=c0;return;}
+   float z0=vz(d),j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;vec3 acc=c0.rgb;float wt=1.;
+   for(int i=0;i<${NS};i++){float t=(float(i)+j)/${NS-.5}-.5;if(abs(t)<.04)continue;vec2 su=clamp(vUv+v*t,vec2(.001),vec2(.999));
+    float zs=vz(texture2D(tDepth,su).x);float a=zs<z0*.82-.25?0.:1.;acc+=texture2D(tDiffuse,su).rgb*a;wt+=a;}
+   gl_FragColor=vec4(acc/wt,c0.a);}`};
+ const pass=new THREE.ShaderPass(sh);pass.uniforms.tDepth.value=dt0;pass.material.depthTest=false;pass.material.depthWrite=false;
+ composer.passes.splice(1,0,pass);
+ const U=pass.uniforms,VP=M4(),prevVP=M4(),pPos=new THREE.Vector3(),pDir=new THREE.Vector3(),cDir=new THREE.Vector3(),tm=M4();let have=false,lastT=0;
+ return {pass,comp:composer,
+  pre(now){const on=(opt.mblur??1)>0&&state!=='menu'&&!opt.s3d;pass.enabled=on;if(!on){have=false;return;}
+   if(composer.readBuffer!==r2)composer.swapBuffers(); // the scene must land in the buffer that holds the depth
+   scene.updateMatrixWorld();camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+   VP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);U.uInvVP.value.copy(VP).invert();U.uNF.value.set(camera.near,camera.far);
+   const dt=Math.max(1/240,(now-lastT)/1000);lastT=now;camera.getWorldDirection(cDir);
+   const cut=!have||paused||dt>.25||camera.position.distanceTo(pPos)>Math.max(8,(player?Math.abs(player.vl):0)*dt*3+4)||cDir.dot(pDir)<.9;
+   const sh=[0,.5,1][opt.mblur??1]||.5;U.uScale.value=cut?0:Math.min(2.5,(sh/60)/dt);U.uMax.value=.03+.025*sh;U.uPrevVP.value.copy(prevVP);
+   // cars near the camera: their pixels move with the car, not with the world
+   const near=cars.filter(c=>c.m&&c.m.g&&c.m.g.visible!==false).map(c=>[c,c.m.g.position.distanceToSquared(camera.position)]).filter(a=>a[1]<3600).sort((a,b)=>a[1]-b[1]).slice(0,NC);
+   let n=0;for(const [c] of near){const g=c.m.g;U.uCI.value[n].copy(g.matrixWorld).invert();U.uCP.value[n].copy(c._mbP&&c._mbOk?c._mbP:g.matrixWorld);n++;}U.uNc.value=n;
+   for(const c of cars)if(c.m&&c.m.g){(c._mbP||(c._mbP=M4())).copy(c.m.g.matrixWorld);c._mbOk=true;}
+   prevVP.copy(VP);pPos.copy(camera.position);pDir.copy(cDir);have=true;},
+  size(w,h){U.uRes.value.set(w,h);}};})();
+
 
 const aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 function ctex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=aniso;return t;}
@@ -3493,20 +3534,20 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)
  updWeather(dt,now);carFX(dt);
  if(window.PERF&&PERF.skip(now)){}
  else if((window.REFL&&REFL.update(),opt.s3d))render3D();
- else if(composer){const p=player,sv=(p&&state!=='menu'&&onboard(curCam))?Math.max(0,Math.min(1,(Math.abs(p.vl)*3.6-120)/210)):0,U=finalPass.uniforms;U.uSpeed.value+=(sv*.8-U.uSpeed.value)*.1;U.uTime.value=now*.001;
+ else if(composer){const p=player,sv=(p&&state!=='menu'&&onboard(curCam))?Math.max(0,Math.min(1,(Math.abs(p.vl)*3.6-120)/210)):0,U=finalPass.uniforms;U.uSpeed.value+=(sv*(window.MBLUR&&(opt.mblur??1)>0?.35:.8)-U.uSpeed.value)*.1;U.uTime.value=now*.001;
   const s=sunV.copy(camera.position).addScaledVector(sunDir,1000).project(camera),fw=camera.getWorldDirection(tmpV).dot(sunDir);
   U.uSun.value.set(s.x*.5+.5,s.y*.5+.5,fw>0&&(window.DYN&&DYN.on?DYN.flare:wx.sunI>1)&&Math.abs(s.x)<1.3&&Math.abs(s.y)<1.3?Math.min(1,fw*1.4)*Math.max(0,1-Math.max(0,Math.abs(s.x)-1)*3)*Math.max(0,1-Math.max(0,Math.abs(s.y)-1)*3)*.9:0);
    if(U.uRays)U.uRays.value=window.FOGV?FOGV.rays*(window.DYN&&DYN.on?1-DYN.f:1):0;
-  composer.render();}else renderer.render(scene,camera);}
+  if(window.MBLUR)MBLUR.pre(now);composer.render();}else renderer.render(scene,camera);}
 const sunV=new THREE.Vector3(),tmpV=new THREE.Vector3();
 
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();updPointScale();dropStereo();if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);finalPass.uniforms.uRes.value.set(w,h);}}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();updPointScale();dropStereo();if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);finalPass.uniforms.uRes.value.set(w,h);if(window.MBLUR)MBLUR.size(w,h);}}
 addEventListener('resize',resize);resize();
 
 /* ---------- menus ---------- */
 function opts(id,list,key,label){const el=$(id);el.innerHTML=list.map((x,i)=>`<button aria-pressed="${opt[key]===(x.v??i)}" data-i="${i}" ${x.sw&&!x.html?'class="sw" aria-label="'+x.n+'"':''}>${x.html||(x.sw?'<span style="background:#'+x.c.toString(16).padStart(6,'0')+'"></span>':x.n)}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=list[+b.dataset.i];opt[key]=x.v??+b.dataset.i;try{localStorage.setItem('apexline',JSON.stringify(opt));}catch(er){}opts(id,list,key);if(key==='trk'||key==='wx'||key==='gfx'||key==='car'){document.body.insertAdjacentHTML('beforeend','<div id="load">Loading…</div>');location.hash='t'+opt.trk+'-w'+opt.wx+'-g'+opt.gfx;setTimeout(()=>location.reload(),30);}else if(key==='liv'||key==='tyre'||key==='wing')previewCar();};}
-opts('liv',LIVERIES.map(l=>({...l,sw:1})),'liv');opts('laps',[1,3,5,10].map(v=>({n:v+(v>1?' laps':' lap'),v})),'laps');opts('diff',DIFF,'diff');opts('trk',TRACKS,'trk');opts('wx',WX,'wx');opts('gfx',GFX,'gfx');if(opt.refl==null)opt.refl=1;opts('refl',[{n:'On',v:1},{n:'Off',v:0}],'refl');opts('tyre',COMP,'tyre');opts('steer',STEER,'steer');opts('rules',[{n:'Flags and penalties on',v:1},{n:'Off',v:0}],'rules');opts('incs',[{n:'No incidents',v:0},{n:'Realistic incidents',v:1},{n:'Frequent incidents',v:2}],'inc');opts('starts',[{n:'Assisted start',v:0},{n:'Manual start',v:1}],'start');opts('s3d',S3D,'s3d');opts('wing',WING,'wing');if(opt.susp==null)opt.susp=1;opts('susp',[{n:'Soft',v:0},{n:'Medium',v:1},{n:'Stiff',v:2}],'susp');opts('line',[{n:'Off',v:0},{n:'Braking zones',v:1},{n:'Full line',v:2}],'line');
+opts('liv',LIVERIES.map(l=>({...l,sw:1})),'liv');opts('laps',[1,3,5,10].map(v=>({n:v+(v>1?' laps':' lap'),v})),'laps');opts('diff',DIFF,'diff');opts('trk',TRACKS,'trk');opts('wx',WX,'wx');opts('gfx',GFX,'gfx');if(opt.refl==null)opt.refl=1;opts('refl',[{n:'On',v:1},{n:'Off',v:0}],'refl');if(opt.mblur==null)opt.mblur=1;opts('mblur',[{n:'Off',v:0},{n:'Light',v:1},{n:'Strong',v:2}],'mblur');opts('tyre',COMP,'tyre');opts('steer',STEER,'steer');opts('rules',[{n:'Flags and penalties on',v:1},{n:'Off',v:0}],'rules');opts('incs',[{n:'No incidents',v:0},{n:'Realistic incidents',v:1},{n:'Frequent incidents',v:2}],'inc');opts('starts',[{n:'Assisted start',v:0},{n:'Manual start',v:1}],'start');opts('s3d',S3D,'s3d');opts('wing',WING,'wing');if(opt.susp==null)opt.susp=1;opts('susp',[{n:'Soft',v:0},{n:'Medium',v:1},{n:'Stiff',v:2}],'susp');opts('line',[{n:'Off',v:0},{n:'Braking zones',v:1},{n:'Full line',v:2}],'line');
 function previewCar(){setupRace();state='menu';$('lights').hidden=true;}
 function showMenu(){if(window.AUTO&&AUTO.stopWatch)AUTO.stopWatch();if(window.NET&&NET.leftRace)NET.leftRace();updSummary();paused=false;$('pause').hidden=$('results').hidden=true;$('hud').hidden=true;$('menu').hidden=false;camInit=false;previewCar();if(ac)updAudio(0);}
 function startRace(){if(window.NET&&NET.on&&!NET.allowSetup&&NET.onStart())return;$('hint').textContent='C camera · F DRS · L line · P pause'+(opt.auto?'':' · Z/X shift');initAudio();if(ac&&ac.state==='suspended')ac.resume();$('menu').hidden=true;$('results').hidden=true;$('hud').hidden=false;camInit=false;setupRace();}
