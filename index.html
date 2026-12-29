@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 
-<script>window.APEX_BUILD="2026.12.28.1350";</script>
+<script>window.APEX_BUILD="2026.12.29.0411";</script>
 <link rel="preload" href="fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="lib/apex-libs-r128.js?v=r128a" as="script">
 <style>@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}</style>
@@ -489,6 +489,7 @@ tr.me td{background:linear-gradient(90deg,rgba(255,45,45,.3),rgba(255,45,45,.14)
       <div class="field"><span class="lbl">Livery</span><div class="cards liv" id="liv"></div></div>
       <div class="field"><span class="lbl">Tyre compound <i>softer grips more but wears faster</i></span><div class="cards tyres" id="tyre"></div></div>
       <div class="field"><span class="lbl">Wing level <i>more downforce, more drag</i></span><div class="opts seg" id="wing"></div></div>
+      <div class="field"><span class="lbl">Suspension <i>Soft rides the kerbs; Stiff is sharper on smooth track</i></span><div class="opts seg" id="susp"></div></div>
       <div class="field"><span class="lbl">Steering response <i>Direct turns fastest; Smooth suits beginners</i></span><div class="opts seg" id="steer"></div></div>
     </section>
     <section class="tabp" data-t="board" role="tabpanel">
@@ -621,6 +622,40 @@ const WX=[
 const wx=WX[opt.wx]||WX[0];
 const GFX=[{n:'Performance',pr:1,sh:0,post:0},{n:'High',pr:1.5,sh:2048,post:1},{n:'Ultra',pr:2,sh:4096,post:1}];
 const gq=GFX[opt.gfx]||GFX[1];
+/* ---------- suspension: a spring and damper at each corner, a sprung body with heave, pitch and roll, and each wheel
+   following the road (asphalt ripples, kerb ridges, rough grass and gravel) ----------
+   The body dives under braking, squats under power, rolls in corners, sinks with downforce and settles with a little bounce.
+   Over kerbs and bumps each tyre's load really changes as its wheel moves, and that feeds the grip: a stiff setup loses
+   more over kerbs but holds a steadier platform on smooth track, a soft one rides the kerbs. */
+const SUSP=window.SUSP={
+ // per class: ride frequency (Hz), damping ratio, centre of gravity height (m)
+ P:{ow:[3.4,.34,.3],lmp:[3,.36,.33],gt:[2.3,.38,.42],tc:[2.1,.4,.46],sc:[1.8,.42,.55],classic:[1.5,.3,.42]},
+ set:()=>[[.7,.85,.988],[1,1,1],[1.4,1.2,1.01]][opt.susp??1], // spring and damper scale, platform grip: soft, medium, stiff
+ road(s,off,i){const ao=Math.abs(off);
+  let h=.0035*Math.sin(s*.83+off*.31)+.0025*Math.sin(s*2.17+1.3)+.0014*Math.sin(s*5.3+off);
+  if(ao>HW-.15&&ao<HW+KERB+.05){const t=(s/.62)%1;h+=.026+.022*(t<.5?t*2:2-t*2)*(ao>HW+KERB*.4?1:.6);}
+  else if(ao>=HW+KERB+.05&&surfAt(off,i)<.6)h+=.02*Math.sin(s*1.7+off*2.1)+.015*Math.sin(s*4.3-off*3.7)+(Math.random()-.5)*.012;
+  return h;},
+ init(c){const W=c.m.wheels.map(wh=>({x:wh.x!=null?wh.x:wh.piv.position.x,z:wh.z!=null?wh.z:wh.piv.position.z}));
+  return {z:0,vz:0,th:0,vth:0,ph:0,vph:0,w:[0,0,0,0],vw:[0,0,0,0],r:[0,0,0,0],W,id:null};},
+ step(c,S,dt){if(dt<=0)return;const id=(typeof CLS==='function'&&CLS().id)||'ow',P=this.P[id]||this.P.ow,[fr,zeta,hcg]=P,st=c.isP?this.set():[1,1,1];
+  const m=M*.86,ks=m/4*(2*Math.PI*fr)**2*st[0],cs=2*zeta*Math.sqrt(ks*m/4)*st[1],kt=230000,ct=240,mu=16,Iy=m*1.15*1.15,Ix=m*.5*.5;
+  // the road under each wheel
+  const H=c.h,lx=Math.cos(H),lz=-Math.sin(H),fx=Math.sin(H),fz=Math.cos(H),i=c.i,sx=SX(i),sz=SZ(i),tx=Math.sin(HA[i]),tz=Math.cos(HA[i]);
+  for(let k=0;k<4&&k<S.W.length;k++){const W=S.W[k],dx=lx*W.x+fx*W.z,dz=lz*W.x+fz*W.z;S.r[k]=this.road(c.s+dx*tx+dz*tz,(c.off||0)+dx*sx+dz*sz,i);}
+  const ax=Math.max(-60,Math.min(40,c.ax||0)),ay=Math.max(-55,Math.min(55,c.lat||0)),v=c.vl||0,DF=.5*VP.RHO*v*v*VP.ClA*(id==='classic'?.15:1);
+  const Mp=-m*ax*hcg*1.6,Mr=-m*ay*hcg*1.6,n=Math.min(12,Math.max(1,Math.ceil(dt*240))),h=dt/n,F=[0,0,0,0];
+  for(let it=0;it<n;it++){let sF=0,tP=0,tR=0;
+   for(let k=0;k<S.W.length&&k<4;k++){const W=S.W[k],b=S.z+W.x*S.ph-W.z*S.th,vb=S.vz+W.x*S.vph-W.z*S.vth;
+    const f=ks*(S.w[k]-b)+cs*(S.vw[k]-vb);F[k]=f;sF+=f;tP-=f*W.z;tR+=f*W.x;
+    S.vw[k]+=h*(kt*(S.r[k]-S.w[k])-ct*S.vw[k]-f-DF/4*.25)/mu;}
+   S.vz+=h*(sF-DF*.3)/m;S.vth+=h*(tP+Mp)/Iy;S.vph+=h*(tR+Mr)/Ix;
+   S.z+=h*S.vz;S.th+=h*S.vth;S.ph+=h*S.vph;for(let k=0;k<4;k++)S.w[k]+=h*S.vw[k];}
+  S.z=Math.max(-.08,Math.min(.06,S.z));S.th=Math.max(-.06,Math.min(.06,S.th));S.ph=Math.max(-.07,Math.min(.07,S.ph));
+  for(let k=0;k<4;k++)S.w[k]=Math.max(-.05,Math.min(.09,S.w[k]));
+  // how much each tyre's load is jumping about: grip falls as it does
+  const sB=c.sB||(c.sB=[1,1,1,1]),Fs=m*G/4,av=S.av||(S.av=[0,0,0,0]),ka=Math.min(1,dt/.35);for(let k=0;k<4;k++){const Ft=kt*(S.r[k]-S.w[k]);av[k]+=(Ft-av[k])*ka;const dF=Math.abs(Ft-av[k]);sB[k]=Math.max(.85,1-.25*Math.min(1,dF/Fs))*(c.isP?st[2]:1);}}};
+
 /* ---------- volumetric fog: height fog that pools in the dips and hugs the ground, drifting in patches, glowing toward the sun ----------
    Every lit surface works out how much fog lies between it and the camera (density falling away with height, integrated along the
    view ray), modulated by slowly drifting 3D noise, and tinted warm where you look toward the sun. Shared uniforms drive it all. */
@@ -1889,7 +1924,7 @@ function physStep(c,dt,inp){
  // surface under each side of the car: asphalt, kerb (bumpy), grass
  const sL=surfAt(c.off+.85,c.i),sR=surfAt(c.off-.85,c.i);c.surf=Math.min(sL,sR);
  const ao=Math.abs(c.off),onK=ao>HW-.6&&ao<HW+KERB+.9;let bump=1;
- if(spd>8){if(c.surf<.6){shake=Math.max(shake,.22);bump=.88+Math.random()*.16;}else if(onK){shake=Math.max(shake,.1);bump=.96+Math.random()*.06;}}
+ if(spd>8){if(c.surf<.6){shake=Math.max(shake,.22);bump=.88+Math.random()*.16;}else if(onK){shake=Math.max(shake,.1);bump=c.sB?1:.96+Math.random()*.06;}}
  // aero: downforce & drag, both reduced in another car's wake
  const q=.5*VP.RHO*u*u,DF=q*VP.ClA*(1-.15*c.tow)*(c.drs?.9:1),DR=q*VP.CdA*(1-.3*c.tow)*(c.drs?.8:1)*su;
  // wheel loads: static + aero split + longitudinal and lateral weight transfer (roll stiffness split front/rear)
@@ -1899,7 +1934,7 @@ function physStep(c,dt,inp){
  for(let k=0;k<4;k+=2){if(z[k]<0){z[k+1]+=z[k];z[k]=0;}if(z[k+1]<0){z[k]+=z[k+1];z[k+1]=0;}}
  const Z0=[Wf/2,Wf/2,Wr/2,Wr/2],sf=[sL,sR,sL,sR],fm=[0,0,0,0];
  // each tyre: load-sensitive friction x surface x temperature window x wear
- for(let k=0;k<4;k++)fm[k]=Math.max(0,wheelMu(z[k],Z0[k])*z[k])*sf[k]*TG(c.T[k])*(1-.6*c.wear[k])*(k>1?1.14:1)*bump;
+ for(let k=0;k<4;k++)fm[k]=Math.max(0,wheelMu(z[k],Z0[k])*z[k])*sf[k]*TG(c.T[k])*(1-.6*c.wear[k])*(k>1?1.14:1)*bump*(c.sB?c.sB[k]:1);
  const FmF=(fm[0]+fm[1])*(1-.18*(c.dmgF||0)),FmR=fm[2]+fm[3];c.fm=fm;c.wz=z;
  // steering (lock reduces with speed; assist keeps the front tyres near peak slip and catches slides)
  const gF=Math.atan2(v+VP.a*r,au)*su,gR=Math.atan2(v-VP.b*r,au)*su,lock=Math.min(.38,.07+3.4/(au+6));
@@ -2255,11 +2290,11 @@ const _vA=new THREE.Vector3(),_vB=new THREE.Vector3(),_vUp=new THREE.Vector3(0,1
 function updCarVisual(c,dt){const g=c.m.g,cH=Math.cos(angD(c.h,HA[c.i]));c.y=Ys(c.s,c.off);g.position.set(c.x,c.y+.04,c.z);g.rotation.set(-Math.atan(SLs(c.s)*cH),c.h,Math.atan(BK[c.i])*cH);
  // body on its springs: squats with downforce, dives under braking, rolls in corners; wheels stay on the road
  const tb=c.m.body,k8=Math.min(1,dt*9),ax=c.ax||0,ay=c.lat||0;
- tb.rotation.x+=((-ax*.0013)-tb.rotation.x)*k8;tb.rotation.z+=(ay*-.0011-tb.rotation.z)*k8;tb.position.y+=(-Math.min(.032,c.vl*c.vl*3.4e-6)-tb.position.y)*k8;
+ const S=c.susp||(c.susp=SUSP.init(c));if(state!=='menu'&&!paused)SUSP.step(c,S,Math.min(dt,1/20));tb.rotation.x=S.th;tb.rotation.z=S.ph;tb.position.y=S.z;
  const w=c.vl*dt/.36,sf=c.isP&&c.wz?null:[1-ax*.02-ay*.012,1-ax*.02+ay*.012,1+ax*.02-ay*.012,1+ax*.02+ay*.012];
  c.m.wheels.forEach((wh,k)=>{wh.spin.rotation.x+=w;if(wh.f)wh.piv.rotation.y=(c.steer||0)*(c.isP?1:1.6);
   const load=sf?sf[k]:c.wz[k]/((k<2?M*G*VP.b/VP.L:M*G*VP.a/VP.L)/2+.5*VP.RHO*c.vl*c.vl*VP.ClA*(k<2?VP.aeroF:1-VP.aeroF)/2),sq=Math.max(-.01,Math.min(.03,(load-1)*.011));
-  wh.piv.scale.y=1-sq;wh.piv.position.y=.36*(1-sq);if(wh.duct)wh.duct.position.y=wh.piv.position.y;});
+  wh.piv.scale.y=1-sq;wh.piv.position.y=.36*(1-sq)+(S.w[k]||0);if(wh.duct)wh.duct.position.y=wh.piv.position.y;});
  if(c.m.lod&&c.m.lod.length){const lf=camera.position.distanceToSquared(g.position)>625;if(lf!==c.m.lodFar){c.m.lodFar=lf;for(const L of c.m.lod){if(L[1])L[0].geometry=lf?L[2]:L[1];else L[0].visible=!lf;}}}
  if(c.m.fine){const far=camera.position.distanceToSquared(g.position)>4900;if(far!==c.m.far){c.m.far=far;for(const f of c.m.fine)f.visible=!far;for(const s of c.m.sus)s.ms.visible=!far;}}
  tb.updateMatrix();const A=_vA,B=_vB;
@@ -2342,7 +2377,7 @@ addEventListener('resize',resize);resize();
 /* ---------- menus ---------- */
 function opts(id,list,key,label){const el=$(id);el.innerHTML=list.map((x,i)=>`<button aria-pressed="${opt[key]===(x.v??i)}" data-i="${i}" ${x.sw&&!x.html?'class="sw" aria-label="'+x.n+'"':''}>${x.html||(x.sw?'<span style="background:#'+x.c.toString(16).padStart(6,'0')+'"></span>':x.n)}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=list[+b.dataset.i];opt[key]=x.v??+b.dataset.i;try{localStorage.setItem('apexline',JSON.stringify(opt));}catch(er){}opts(id,list,key);if(key==='trk'||key==='wx'||key==='gfx'||key==='car'){document.body.insertAdjacentHTML('beforeend','<div id="load">Loading…</div>');location.hash='t'+opt.trk+'-w'+opt.wx+'-g'+opt.gfx;setTimeout(()=>location.reload(),30);}else if(key==='liv'||key==='tyre'||key==='wing')previewCar();};}
-opts('liv',LIVERIES.map(l=>({...l,sw:1})),'liv');opts('laps',[1,3,5,10].map(v=>({n:v+(v>1?' laps':' lap'),v})),'laps');opts('diff',DIFF,'diff');opts('trk',TRACKS,'trk');opts('wx',WX,'wx');opts('gfx',GFX,'gfx');if(opt.refl==null)opt.refl=1;opts('refl',[{n:'On',v:1},{n:'Off',v:0}],'refl');opts('tyre',COMP,'tyre');opts('steer',STEER,'steer');opts('rules',[{n:'Flags and penalties on',v:1},{n:'Off',v:0}],'rules');opts('incs',[{n:'No incidents',v:0},{n:'Realistic incidents',v:1},{n:'Frequent incidents',v:2}],'inc');opts('starts',[{n:'Assisted start',v:0},{n:'Manual start',v:1}],'start');opts('s3d',S3D,'s3d');opts('wing',WING,'wing');opts('line',[{n:'Off',v:0},{n:'Braking zones',v:1},{n:'Full line',v:2}],'line');
+opts('liv',LIVERIES.map(l=>({...l,sw:1})),'liv');opts('laps',[1,3,5,10].map(v=>({n:v+(v>1?' laps':' lap'),v})),'laps');opts('diff',DIFF,'diff');opts('trk',TRACKS,'trk');opts('wx',WX,'wx');opts('gfx',GFX,'gfx');if(opt.refl==null)opt.refl=1;opts('refl',[{n:'On',v:1},{n:'Off',v:0}],'refl');opts('tyre',COMP,'tyre');opts('steer',STEER,'steer');opts('rules',[{n:'Flags and penalties on',v:1},{n:'Off',v:0}],'rules');opts('incs',[{n:'No incidents',v:0},{n:'Realistic incidents',v:1},{n:'Frequent incidents',v:2}],'inc');opts('starts',[{n:'Assisted start',v:0},{n:'Manual start',v:1}],'start');opts('s3d',S3D,'s3d');opts('wing',WING,'wing');if(opt.susp==null)opt.susp=1;opts('susp',[{n:'Soft',v:0},{n:'Medium',v:1},{n:'Stiff',v:2}],'susp');opts('line',[{n:'Off',v:0},{n:'Braking zones',v:1},{n:'Full line',v:2}],'line');
 function previewCar(){setupRace();state='menu';$('lights').hidden=true;}
 function showMenu(){if(window.AUTO&&AUTO.stopWatch)AUTO.stopWatch();if(window.NET&&NET.leftRace)NET.leftRace();updSummary();paused=false;$('pause').hidden=$('results').hidden=true;$('hud').hidden=true;$('menu').hidden=false;camInit=false;previewCar();if(ac)updAudio(0);}
 function startRace(){if(window.NET&&NET.on&&!NET.allowSetup&&NET.onStart())return;$('hint').textContent='C camera · F DRS · L line · P pause'+(opt.auto?'':' · Z/X shift');initAudio();if(ac&&ac.state==='suspended')ac.resume();$('menu').hidden=true;$('results').hidden=true;$('hud').hidden=false;camInit=false;setupRace();}
