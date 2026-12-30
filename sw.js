@@ -1,6 +1,6 @@
 // Network first, so updates pushed to GitHub reach players straight away; cached copies keep the game playable offline.
 // BUILD is filled in for every release, so the browser sees a new service worker each time and switches to it at once.
-const BUILD='2026.12.30.0447',CACHE='apex-line-gp';
+const BUILD='2026.12.30.0519',CACHE='apex-line-gp';
 // the game's library and fonts never change under the same name: keep them on the device after the first visit
 const KEEP=['lib/apex-cars-b0b6e4dccc.js','lib/apex-libs-r128.js?v=r128a','fonts/barlow-condensed-latin-500-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2','fonts/barlow-condensed-latin-800-italic.woff2','fonts/inter-latin-400-normal.woff2','fonts/inter-latin-600-normal.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(KEEP)).catch(()=>{}));});
