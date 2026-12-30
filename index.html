@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 
-<script>window.APEX_BUILD="2026.12.30.0426";</script>
+<script>window.APEX_BUILD="2026.12.30.0430";</script>
 <script src="lib/apex-cars-b0b6e4dccc.js"></script>
 <link rel="preload" href="fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="lib/apex-libs-r128.js?v=r128a" as="script">
@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:#0b0d10;color:var(--ink);font:16px/1.5
 .tr .lbl{display:inline;margin-right:8px}
 #tbest.pb{color:#c77dff}
 #map{position:fixed;left:14px;bottom:14px;width:170px;height:170px;padding:6px}
-.onb .dash{opacity:0;pointer-events:none}.dash{transition:opacity .3s;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:10px 22px 12px;text-align:center;min-width:260px}
+.onb .dash,.ck #map,.ck #gm,.ck .tl .box:first-child{opacity:0;visibility:hidden;pointer-events:none}#map,#gm,.tl .box{transition:opacity .3s,visibility .3s}.dash{transition:opacity .3s;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:10px 22px 12px;text-align:center;min-width:260px}
 #leds{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
 #leds i{width:11px;height:11px;border-radius:50%;background:#23272d;transition:background .05s}
 .dash .row{display:flex;align-items:baseline;justify-content:center;gap:10px}
@@ -2379,7 +2379,7 @@ function cycleCam(d=1){camMode=(camMode+d+CAMS.length)%CAMS.length;camInit=heliI
 function updCamera(dt){
  const p=player;if(!p)return;const fx=Math.sin(p.h),fz=Math.cos(p.h),sx=fz,sz=-fx,py=p.y||0,pitch=Math.atan(SLs(p.s)*Math.cos(angD(p.h,HA[p.i])));
  let m=camMode;if(m===8&&state!=='menu'){cine.t-=dt;if(cine.t<=0){const opts=[1,5,6,7,0];let n;do{n=opts[(Math.random()*opts.length)|0];}while(n===cine.m);cine.m=n;cine.t=5+Math.random()*4;heliInit=camInit=false;}m=cine.m;}
- curCam=m;p.m.helmet.visible=p.m.visor.visible=m!==3;{const on=m===3&&CLS().id==='ow'&&state!=='menu';if(on!==document.body.classList.contains('onb'))document.body.classList.toggle('onb',on);}
+ curCam=m;p.m.helmet.visible=p.m.visor.visible=m!==3;{const ck=m===3&&state!=='menu',on=ck&&CLS().id==='ow',bc=document.body.classList;if(on!==bc.contains('onb'))bc.toggle('onb',on);if(ck!==bc.contains('ck'))bc.toggle('ck',ck);}
  let fov=62,fovRate=5;const kmh=Math.abs(p.vl)*3.6,spdFov=12*Math.max(0,Math.min(1,(kmh-60)/260));
  if(state==='menu'&&window.GARAGE&&GARAGE.on){const G=GARAGE;if(!G.drag)G.yaw+=dt*.18;const cp=Math.cos(G.pitch),tz=-p.h;camera.position.set(p.x+Math.sin(G.yaw+p.h)*cp*G.dist,py+.45+Math.sin(G.pitch)*G.dist,p.z+Math.cos(G.yaw+p.h)*cp*G.dist);camera.lookAt(p.x,py+.5-.17*G.dist,p.z);fov=40;}
  else if(state==='menu'){menuA+=dt*.12;camera.position.set(p.x+Math.cos(menuA)*15,py+3+Math.sin(menuA*.7)*1.3,p.z+Math.sin(menuA)*15);{const q=window.__par;if(q){camera.position.x+=q.x*1.6*Math.sin(menuA);camera.position.z-=q.x*1.6*Math.cos(menuA);camera.position.y-=q.y*.9;}}camera.lookAt(p.x,py+.6,p.z);fov=42;}
